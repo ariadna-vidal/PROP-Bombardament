@@ -18,12 +18,14 @@ Hem implementat IDS de forma que comença explorant depth 1 i l'anem augmentant 
 
 Hem aconseguit que explori fins nivells de profunditat 8 i 9 en proves amb 200 ms i fins a 12 en proves amab 50ms. Tot i això, tenir més profunditat no significa necessàriament jugar millor, com hem vist en els primers resultats contra profe1. Encara hem de millorar la manera com valorem les posicions.
 
+Millora: Teniem finalScore que tornava el mateix numero per totes les derrotes sense tenir en compte si es perd abans o després, i l'hem actualitzat perque prioritzi les que perdem abans. 
+
 
 
 
 ## 2. Heurística
 
-Descripció, per què funciona, ajust de paràmetres i aportació de cada part (experiments).
+Per començar, veiem les debilitats de MyPlayer jugant unes quantes partides. Algunes d'elles són: no valorar perill d'explosió (s'exposa massa), no prioritza explotar les pedres del rival sobretot quan és necessàri (està a 1 casella de guanyar i no l'explota), 
 
 ## 3. Resum de resultats
 

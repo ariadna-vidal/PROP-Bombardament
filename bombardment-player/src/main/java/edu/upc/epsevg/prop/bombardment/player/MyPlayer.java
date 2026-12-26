@@ -46,6 +46,9 @@ public class MyPlayer implements IPlayer, IAuto {
     public PlayerMove move(GameStatus s) {
         timeoutReached = false;
         nodesExplorats=1;
+        System.out.println("[POSICIO] plies=" + s.getPlies()
+        + " torn=" + s.getCurrentPlayer()
+        + " fen=" + s.toFen());
 
         List<Move> jugades = s.getMoves();
         Move bestMove = jugades.get(0);
@@ -92,8 +95,32 @@ public class MyPlayer implements IPlayer, IAuto {
             
         }
 
+        System.out.println("[JUGADA] plies=" + s.getPlies()
+        + " jugada=" + bestMove
+        + " profunditat=" + completeDepth
+        + " nodes=" + nodesExplorats);
         return new PlayerMove(bestMove, nodesExplorats, completeDepth, SearchType.MINIMAX_IDS);
     }
+    private void analitzarJugades(GameStatus posicio, int depth) {
+
+    System.out.println("===== ANALISI DE JUGADES =====");
+    System.out.println("Posicio: " + posicio.toFen());
+
+    for (Move m : posicio.getMoves()) {
+
+        GameStatus fill = new GameStatus(posicio);
+        fill.movePiece(m);
+
+        timeoutReached = false;
+        nodesExplorats = 0;
+
+        double score = -negamax(fill, depth - 1, -INF, INF);
+
+        System.out.println("[ANALISI] " + m
+                + " -> " + score
+                + " | nodes: " + nodesExplorats);
+    }
+}
 
     @Override
     public void timeout() {
@@ -116,9 +143,11 @@ public class MyPlayer implements IPlayer, IAuto {
 
         if (s.isDraw()) return 0;
 
-        if (s.getWinner()==s.getCurrentPlayer()) return MATE;
+        int mateScore= MATE - s.getPlies();
 
-        return -MATE;
+        if (s.getWinner()==s.getCurrentPlayer()) return mateScore;
+
+        return -mateScore;
     }
 
     //Valora les jugades i es queda amb la millor puntuació respecte el jugador que té el torn 
@@ -163,4 +192,5 @@ public class MyPlayer implements IPlayer, IAuto {
     private static class SearchTimeout extends RuntimeException {
         private static final long serialVersionUID = 1L;
     }
+
 }
