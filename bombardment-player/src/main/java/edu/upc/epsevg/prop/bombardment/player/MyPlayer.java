@@ -27,6 +27,11 @@ public class MyPlayer implements IPlayer, IAuto {
     /** Es posa a cert des d'un altre fil quan s'acaba el temps: per això és volatile. */
     private volatile boolean timeoutReached;
 
+    //Representa victories i derrotes
+    private static final int MATE = 1000000;
+
+    private static final int INF = 2000000;
+
     public MyPlayer() {
         this("MyPlayer");
     }
@@ -60,5 +65,43 @@ public class MyPlayer implements IPlayer, IAuto {
     private double evaluate(GameStatus s, PlayerType p) {
         // TODO: la vostra heurística. Exemple trivial: diferència de pedres.
         return s.getStoneCount(p) - s.getStoneCount(p.opposite());
+    }
+
+    //Determinar si una partida ha acabat en victoria, derrota o empat respecte el jugador que té el torn
+    private int finalScore(GameStatus s){
+        if (s.isDraw()){
+            return 0;
+        } else if (s.getWinner()==s.getCurrentPlayer()){
+            return MATE;
+        }else{
+            return -MATE;
+        }
+    }
+
+    //
+    private double negamax(GameStatus s, int depth) {
+        if (s.isGameOver()){
+            return finalScore(s);
+        }
+        if (depth==0){
+            return evaluate(s, s.getCurrentPlayer());
+        }
+
+        List<Move> jugades = s.getMoves();
+
+        //Qualsevol jugada tindrà més puntuació o igual que aquesta
+        double bestScore = -INF;
+         
+        for (Move m : jugades){
+            GameStatus fill = new GameStatus(s);
+            fill.movePiece(m);
+
+            //Canviem signe perqué ara serà el torn de l'altre
+            double score= -negamax(fill, depth-1);
+
+            if (score>bestScore) bestScore=score;
+        }
+
+        return bestScore;
     }
 }
