@@ -1,10 +1,16 @@
-# Memòria · [ID_EQUIP] [nom de l'equip]
+# Memòria · [G_592] 
 
-Membres: ...
+Membres: Ariadna Vidal i Pablo De Vicente-tutor
 
 ## 1. Millores i optimitzacions
 
-Per a cada optimització: què és, com l'heu implementada i quant aporta (challenge amb i sense).
+1.1. Implemetació negamax amb poda alfa-beta
+
+Hem implementat Negamax amb poda alfa-beta per explorar les possibles jugades i trobar la que dona millor resultat.
+
+L'algorisme primer comprova si la partida ha acabat. Si no és així, mira si hem arribat a profunditat 0 i, en aquest cas, avalua la posició amb evaluate(). Si encara podem continuar explorant, creem una còpia del tauler per cada moviment possible i cridem Negamax recursivament per veure quin resultat tindria cada jugada. Fem servir la poda alfa-beta per deixar d'explorar les branques que ja sabem que no poden millorar el resultat.
+
+Hem comprovat que MyPlayer és capaç d'obrir-se camí i trobar jugades guanyadores contra el jugador humà i Random. Tot i això, encara ens falta provar més situacions, detectar possibles punts febles i augmentar la profunditat de cerca per aconseguir que jugui millor. 
 
 ## 2. Heurística
 

@@ -46,9 +46,29 @@ public class MyPlayer implements IPlayer, IAuto {
         // TODO: aprofundiment iteratiu: per a depth = 1, 2, 3... cerca alfa-beta completa;
         //       guardeu la millor jugada de la darrera iteració COMPLETADA i atureu-vos quan timeoutReached.
         // Mentrestant, una jugada a l'atzar (la primera de la llista seria un "corredor" que no representa res).
-        List<Move> moves = s.getMoves();
-        Move best = moves.get(RANDOM.nextInt(moves.size()));
-        return new PlayerMove(best, 0, 0, SearchType.MINIMAX_IDS);
+        List<Move> jugades = s.getMoves();
+        int depth= 2;
+         
+        Move bestMove = jugades.get(0);
+        double bestScore=-INF;
+        double alfa=-INF;
+        double beta=INF;
+
+        for (Move m: jugades){
+            GameStatus fill = new GameStatus(s);
+            fill.movePiece(m); 
+            
+            double score = -negamax(fill, depth - 1, -beta, -alfa);
+
+            if (score > bestScore) {
+                bestScore=score;
+                bestMove= m;
+            }
+
+            if (score > alfa) alfa=score;
+        }
+
+        return new PlayerMove(bestMove, 0, depth, SearchType.MINIMAX);
     }
 
     @Override
@@ -69,17 +89,13 @@ public class MyPlayer implements IPlayer, IAuto {
 
     //Determinar si una partida ha acabat en victoria, derrota o empat respecte el jugador que té el torn
     private int finalScore(GameStatus s){
-        if (s.isDraw()){
-            return 0;
-        } else if (s.getWinner()==s.getCurrentPlayer()){
-            return MATE;
-        }else{
-            return -MATE;
-        }
+        if (s.isDraw()) return 0;
+        if (s.getWinner()==s.getCurrentPlayer()) return MATE;
+        return -MATE;
     }
 
-    //
-    private double negamax(GameStatus s, int depth) {
+    //Valora les jugades i es queda amb la millor puntuació respecte el jugador que té el torn 
+    private double negamax(GameStatus s, int depth, double alfa, double beta) {
         if (s.isGameOver()){
             return finalScore(s);
         }
@@ -96,10 +112,14 @@ public class MyPlayer implements IPlayer, IAuto {
             GameStatus fill = new GameStatus(s);
             fill.movePiece(m);
 
-            //Canviem signe perqué ara serà el torn de l'altre
-            double score= -negamax(fill, depth-1);
+            //Canviem signe perqué ara serà el torn de l'altre (alfa i beta invertits pel mateix)
+            double score= -negamax(fill, depth-1, -beta, -alfa);
 
             if (score>bestScore) bestScore=score;
+
+            if (score > alfa) alfa=score;
+
+            if (alfa >= beta) break;
         }
 
         return bestScore;
