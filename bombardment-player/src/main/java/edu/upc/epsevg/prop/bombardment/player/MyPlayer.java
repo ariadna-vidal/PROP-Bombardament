@@ -50,22 +50,34 @@ public class MyPlayer implements IPlayer, IAuto {
         int depth= 2;
          
         Move bestMove = jugades.get(0);
-        double bestScore=-INF;
+        Move itBestMove = bestMove; 
+        double itBestScore=-INF;
         double alfa=-INF;
         double beta=INF;
 
-        for (Move m: jugades){
+        try{
+            for (Move m: jugades){
             GameStatus fill = new GameStatus(s);
             fill.movePiece(m); 
             
             double score = -negamax(fill, depth - 1, -beta, -alfa);
 
-            if (score > bestScore) {
-                bestScore=score;
-                bestMove= m;
+            if (score > itBestScore) {
+                itBestScore=score;
+                itBestMove= m;
             }
 
             if (score > alfa) alfa=score;
+            }
+
+            if (timeoutReached) {
+                throw new SearchTimeout();
+            }
+
+            bestMove = itBestMove;
+            
+        }catch (SearchTimeout e){
+
         }
 
         return new PlayerMove(bestMove, 0, depth, SearchType.MINIMAX);
@@ -89,16 +101,25 @@ public class MyPlayer implements IPlayer, IAuto {
 
     //Determinar si una partida ha acabat en victoria, derrota o empat respecte el jugador que té el torn
     private int finalScore(GameStatus s){
+
         if (s.isDraw()) return 0;
+
         if (s.getWinner()==s.getCurrentPlayer()) return MATE;
+
         return -MATE;
     }
 
     //Valora les jugades i es queda amb la millor puntuació respecte el jugador que té el torn 
     private double negamax(GameStatus s, int depth, double alfa, double beta) {
+
+        if (timeoutReached) {
+            new SearchTimeout();
+        } 
+
         if (s.isGameOver()){
             return finalScore(s);
         }
+
         if (depth==0){
             return evaluate(s, s.getCurrentPlayer());
         }
@@ -123,5 +144,9 @@ public class MyPlayer implements IPlayer, IAuto {
         }
 
         return bestScore;
+    }
+
+    private static class SearchTimeout extends RuntimeException {
+        private static final long serialVersionUID = 1L;
     }
 }
