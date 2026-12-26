@@ -13,8 +13,40 @@ Vegeu el README del projecte (apartat "Registre d'experiments") per al detall.
 - **Conclusió:** ...
 
 ## 2026-12-26 · tag `v0.1-negamax_alfa_beta`
-- Implemetació negamax amb alfa-beta. Prova amb profunditat 2.
-- Prova 1 (manual): MyPlayer (negres) vs. Humà (blanques), 2 partida, 2 victòries MyPlayer (jugada 17 i jugada 34), temps no mesurat. El bot ha anat avançant per la columna A i ha fet servir explosions per eliminar pedres rivals fins a aconseguir guanyar la partida, això demostra que Negamax ja és capaç de trobar jugades útils i aprofitar les oportunitats per guanyar.
-- Prova 2: MyPlayer(negres) vs. Profe(blanques), 1 partida, 1 victòria Profe (jugada 41), temps no mesurat. El profe ha aprofitat l'exposició de les pedres negres, i al final MyPlayer ha perdut la seva última pedra després de l'explosió. De moment, només estem explorant a profunditat 2 i MyPlayer només té en compte (evalua) la quantitat de pedres. 
--Prova 2: MyPlayer(negres) vs. Random(blanques), 2 partida, 2 victòria Profe (jugada 11 i jugada 17), temps no mesurat. Veiem que Myplayer guanya contra Random, això ja ens indica que hem avançat ja que el nostre jugador aconsegueix guanyar la partida, negamax amb alfa i beta de moment avança. 
+Implemetació negamax amb alfa-beta. Prova amb profunditat 2. Hem fet varies proves amb la interfície.
+
+- Prova 1: MyPlayer vs. humà. (prova manual amb la interfície)
+    · 1a partida: Victòria MyPlayer (jugada 17). Nodes explorats no mesurat. Temps no mesurat. Profunditat 2. 
+    · 2a partida: Victòria MyPlayer (jugada 34). Nodes explorats no mesurat. Temps no mesurat. Profunditat 2.
+    El bot ha anat avançant per la columna A i ha fet servir explosions per eliminar pedres rivals fins a aconseguir guanyar la partida, això demostra que Negamax ja és capaç de trobar jugades útils i aprofitar les oportunitats per guanyar.
+
+- Prova 2: MyPlayer vs. profe1. (prova manual amb la interfície)
+    · 1a partida: Victòria profe1 (jugada 41). Nodes explorats no mesurat. Temps no mesurat. Profunditat 2. 
+    El profe1 ha aprofitat l'exposició de les pedres negres, i al final MyPlayer ha perdut la seva última pedra després de l'explosió. De moment, només estem explorant a profunditat 2 i MyPlayer només té en compte (evalua) la quantitat de pedres. 
+
+- Prova 3: MyPlayer vs. random. (prova manual amb la interfície)
+    · 1a partida: Victòria MyPlayer (jugada 11). Nodes explorats no mesurat. Temps no mesurat. Profunditat 2. 
+    · 2a partida: Victòria MyPlayer (jugada 17). Nodes explorats no mesurat. Temps no mesurat. Profunditat 2.
+    Veiem que Myplayer guanya contra Random, això ja ens indica que hem avançat ja que el nostre jugador aconsegueix guanyar la partida, negamax amb alfa i beta de moment avança. 
  
+## 2026-12-26 · tag `v0.2-negamax_alfa_beta_IDS_temps`
+Hem implementat l'aprofundiment iteratiu (IDS) i el mecanisme de control del temps.
+
+- Prova 1: MyPlayer vs. profe1 (prova manual amb la interfície).
+    · 1a partida: victòria de MyPlayer (jugada 28). 1.976.172 nodes. Temps: 201 ms. Profunditat: 8.
+    · 2a partida: victòria de MyPlayer (jugada 28). 2.104.014 nodes. Temps: 200 ms. Profunditat: 9.
+    · 3a partida: victòria de MyPlayer (jugada 28). 2.175.469 nodes. Temps: 202 ms. Profunditat: 9.
+    Els resultats son molt bons, MyPlayer ha guanyat les tres partides i ha aconseguit arribar a profunditats de 8 i 9. Això suposa una millora important. Observem que els temps passen lleugerament de 200 ms, canviem el temps i comprovem que funciona. 
+
+- Prova 2: MyPlayer vs. profe1 (prova manual amb la interfície canviant el temps a 50 i després a 100).
+    · 1a partida: victòria de MyPlayer (jugada 43). 279.290 nodes. Temps: 55 ms. Profunditat: 12.
+    · 2a partida: victòria de profe1 (jugada 19). 1.133.890 nodes. Temps: 110 ms. Profunditat: 8.
+    Comprovem així que el cotrol de temps funciona i trobem una debilitat, MyPlayer no té prou en compte les pedres del rival que estan apunt d'arribar a la meta.   
+
+- Prova 3: Challenge prova-10 contra profe1.
+    Resultats: 20 partides; 5 victòries, 15 derrotes i 0 empats; puntuació: 25,0% ± 9,9; profunditat mitjana: 6,77 vs 5,32; cap partida perduda per incidències.
+    Fitxers: exemple-20261226-192809.html, exemple-20261226-192809.csv. 
+    Veiem que hem perdut les 10 partides jugant amb blanques i hem guanyat la meitat jugant amb negres. No podem atribuir tot això a l'heurística per tant hem de fer varies comprovacions del nostre algorisme. 
+
+
+

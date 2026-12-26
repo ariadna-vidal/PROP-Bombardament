@@ -27,6 +27,8 @@ public class MyPlayer implements IPlayer, IAuto {
     /** Es posa a cert des d'un altre fil quan s'acaba el temps: per això és volatile. */
     private volatile boolean timeoutReached;
 
+    private long nodesExplorats;
+
     //Representa victories i derrotes
     private static final int MATE = 1000000;
 
@@ -43,44 +45,54 @@ public class MyPlayer implements IPlayer, IAuto {
     @Override
     public PlayerMove move(GameStatus s) {
         timeoutReached = false;
-        // TODO: aprofundiment iteratiu: per a depth = 1, 2, 3... cerca alfa-beta completa;
-        //       guardeu la millor jugada de la darrera iteració COMPLETADA i atureu-vos quan timeoutReached.
-        // Mentrestant, una jugada a l'atzar (la primera de la llista seria un "corredor" que no representa res).
+        nodesExplorats=1;
+
         List<Move> jugades = s.getMoves();
-        int depth= 2;
-         
         Move bestMove = jugades.get(0);
-        Move itBestMove = bestMove; 
-        double itBestScore=-INF;
-        double alfa=-INF;
-        double beta=INF;
+        
+        int completeDepth=0;
 
         try{
-            for (Move m: jugades){
-            GameStatus fill = new GameStatus(s);
-            fill.movePiece(m); 
-            
-            double score = -negamax(fill, depth - 1, -beta, -alfa);
 
-            if (score > itBestScore) {
-                itBestScore=score;
-                itBestMove= m;
+            for (int depth = 1; depth <= 64 && !timeoutReached; depth++) {
+
+                double itBestScore=-INF;
+                double alfa=-INF;
+                double beta=INF;
+                Move itBestMove = bestMove;
+
+                for (Move m: jugades){
+
+                    GameStatus fill = new GameStatus(s);
+                    fill.movePiece(m);
+
+                    double score = - negamax (fill, depth-1, -beta, -alfa);
+
+                    if (timeoutReached) {
+                        throw new SearchTimeout();  
+                    }
+
+                    if (score > alfa) alfa=score;
+                    if (score > itBestScore){
+                       itBestScore=score; 
+                       itBestMove=m; 
+                    } 
+
+                }
+
+                if (timeoutReached) {
+                    throw new SearchTimeout();
+                }
+                bestMove=itBestMove;
+                completeDepth= depth;
+
             }
 
-            if (score > alfa) alfa=score;
-            }
-
-            if (timeoutReached) {
-                throw new SearchTimeout();
-            }
-
-            bestMove = itBestMove;
-            
         }catch (SearchTimeout e){
-
+            
         }
 
-        return new PlayerMove(bestMove, 0, depth, SearchType.MINIMAX);
+        return new PlayerMove(bestMove, nodesExplorats, completeDepth, SearchType.MINIMAX_IDS);
     }
 
     @Override
@@ -113,8 +125,10 @@ public class MyPlayer implements IPlayer, IAuto {
     private double negamax(GameStatus s, int depth, double alfa, double beta) {
 
         if (timeoutReached) {
-            new SearchTimeout();
+            throw new SearchTimeout();
         } 
+
+        nodesExplorats++;
 
         if (s.isGameOver()){
             return finalScore(s);

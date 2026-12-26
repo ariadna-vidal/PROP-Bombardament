@@ -12,6 +12,15 @@ L'algorisme primer comprova si la partida ha acabat. Si no és així, mira si he
 
 Hem comprovat que MyPlayer és capaç d'obrir-se camí i trobar jugades guanyadores contra el jugador humà i Random. Tot i això, encara ens falta provar més situacions, detectar possibles punts febles i augmentar la profunditat de cerca per aconseguir que jugui millor. 
 
+1.2. Implementació control de temps i IDS 
+
+Hem implementat IDS de forma que comença explorant depth 1 i l'anem augmentant fins que arribi al temps límit. (el temps controlat amb la variable timeOutReached i llençant una excepció SearchTimeOut). A cada profunditat analitzem totes les jugades i guardem la millor. Aixi el millor moviment serà el millor de l'última iteració acabada. 
+
+Hem aconseguit que explori fins nivells de profunditat 8 i 9 en proves amb 200 ms i fins a 12 en proves amab 50ms. Tot i això, tenir més profunditat no significa necessàriament jugar millor, com hem vist en els primers resultats contra profe1. Encara hem de millorar la manera com valorem les posicions.
+
+
+
+
 ## 2. Heurística
 
 Descripció, per què funciona, ajust de paràmetres i aportació de cada part (experiments).
