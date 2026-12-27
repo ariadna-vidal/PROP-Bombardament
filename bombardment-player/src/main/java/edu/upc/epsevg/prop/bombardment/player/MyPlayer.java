@@ -69,10 +69,7 @@ public class MyPlayer implements IPlayer, IAuto {
 
                     double score = - negamax (fill, depth-1, -beta, -alfa);
 
-                    if (timeoutReached) {
-                        throw new SearchTimeout();  
-                    }
-
+                    comprovarTimeout();
                     if (score > alfa) alfa=score;
                     if (score > itBestScore){
                        itBestScore=score; 
@@ -81,9 +78,7 @@ public class MyPlayer implements IPlayer, IAuto {
 
                 }
 
-                if (timeoutReached) {
-                    throw new SearchTimeout();
-                }
+                comprovarTimeout();
                 bestMove=itBestMove;
                 completeDepth= depth;
 
@@ -101,6 +96,19 @@ public class MyPlayer implements IPlayer, IAuto {
         timeoutReached = true;
     }
 
+    private static class SearchTimeout extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+        public SearchTimeout() {
+            super(null, null, false, false);
+        }
+    }
+
+    private void comprovarTimeout() {
+        if (timeoutReached) {
+            throw new SearchTimeout();
+        }
+    }
+
     @Override
     public String getName() {
         return name;
@@ -110,7 +118,7 @@ public class MyPlayer implements IPlayer, IAuto {
     private double evaluate(GameStatus s, PlayerType p) {
         double difPedres = s.getStoneCount(p) - s.getStoneCount(p.opposite());
 
-        /*
+        /* Balanç d'explosions de moment incorrecte
         int millorExplosioPropia=0;
         int millorExplosioRival=0;
 
@@ -128,6 +136,7 @@ public class MyPlayer implements IPlayer, IAuto {
 
         int balancExplosio = millorExplosioPropia - millorExplosioRival;
         */
+       
         return difPedres;
     }
 
@@ -145,10 +154,7 @@ public class MyPlayer implements IPlayer, IAuto {
 
     //Valora les jugades i es queda amb la millor puntuació respecte el jugador que té el torn 
     private double negamax(GameStatus s, int depth, double alfa, double beta) {
-
-        if (timeoutReached) {
-            throw new SearchTimeout();
-        } 
+        comprovarTimeout(); 
 
         nodesExplorats++;
 
@@ -157,7 +163,9 @@ public class MyPlayer implements IPlayer, IAuto {
         }
 
         if (depth==0){
-            return evaluate(s, s.getCurrentPlayer());
+            double sc=  evaluate(s, s.getCurrentPlayer());
+            comprovarTimeout();
+            return sc;
         }
 
         List<Move> jugades = s.getMoves();
@@ -173,17 +181,12 @@ public class MyPlayer implements IPlayer, IAuto {
             double score= -negamax(fill, depth-1, -beta, -alfa);
 
             if (score>bestScore) bestScore=score;
-
             if (score > alfa) alfa=score;
-
             if (alfa >= beta) break;
         }
 
+        comprovarTimeout();
         return bestScore;
-    }
-
-    private static class SearchTimeout extends RuntimeException {
-        private static final long serialVersionUID = 1L;
     }
 
 }

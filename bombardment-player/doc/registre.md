@@ -1,17 +1,5 @@
 # Registre d'experiments
 
-Una entrada per etapa, en ordre cronològic. Cada entrada té data, tag de GitHub, què s'ha fet,
-quines proves s'han fet i amb quin resultat, i els fitxers que ho avalen (a `../experiments/`).
-Vegeu el README del projecte (apartat "Registre d'experiments") per al detall.
-
-## AAAA-MM-DD · tag `v0.1-...`
-
-- **Què s'ha fet:** ...
-- **Proves:** challenge ... vs ..., N partides, obertures ..., ... ms/jugada.
-- **Resultat:** ...% ± ... · profunditat mitjana ... vs ... · incidències: cap.
-- **Fitxers:** `experiments/AAAA-MM-DD-....html` i `.csv`.
-- **Conclusió:** ...
-
 ## 2026-12-26 · tag `v0.1-negamax_alfa_beta`
 Implemetació negamax amb alfa-beta. Prova amb profunditat 2. Hem fet varies proves amb la interfície.
 
@@ -48,7 +36,7 @@ Hem implementat l'aprofundiment iteratiu (IDS) i el mecanisme de control del tem
     Fitxers: exemple-20261226-192809.html, exemple-20261226-192809.csv. 
     Veiem que hem perdut les 10 partides jugant amb blanques i hem guanyat la meitat jugant amb negres. No podem atribuir tot això a l'heurística per tant hem de fer varies comprovacions del nostre algorisme. 
 
-## 2026-12-26 · tag `v1.0-millora_balanc_explosions`
+## 2026-12-26 · tag `v0.3-millores_temps`
 Hem introduit una petita millora respecte l'herística bàsica que només tenia en compte la quantitat de pedres. Hem fet un balanç de les nostres millors explosions i les millors explorions del rival.
 
 - Prova 1: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
@@ -62,3 +50,16 @@ Hem fet una altre prova amb l'heurística antiga i veiem que funciona millor que
     Resultats: 20 partides; 9 victòries, 11 derrotes i 0 empats; puntuació: 45,0% ± 11,4; profunditat: 7,67 vs 5,75; cap partida perduda per incidències. Temps: 289 ms. 
     Fitxers: exemple-20261227-132015.html, exemple-20261227-132015.csv.
     Veiem que la nostra millora de l'herística ha fallat completament, ja que encara tenim més derrotes que amb l'heurística que ja teniem posada. Per tant, la deixem de banda. El problema que seguim veient és que quan juguem blanques sempre perdem (les blanques comencen jugant).
+
+Hem tornat a comprovar l'heurística antiga i hem trobat un detall important respecte totes les altres partides, MyPlayer ha aconseguit guanyar amb les blanques. 
+
+- Prova 3: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats. 
+    Resultats: 20 partides; 6 victòries, 14 derrotes i 0 empats; puntuació: 30,0% ± 10.5; profunditat: 6,54 vs 5,20; una partida perduda per incidències (temps). Temps: 241 ms.
+    Fitxers: exemple-20261227-133815.html, exemple-20261227-133815.csv.
+    Podem descartar que jugar amb les blanques sigui sempre un problema i hem de revisar el control de temps.
+
+Hem afegit més comprovacions de timeout i amb varies proves-10 hem vist que no hem tinugt cap incidència, per tant, el control de temps està controlat i seguim estudiant heurística.
+- Prova 4: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats. 
+    Resultats: 20 partides; 8 victòries, 12 derrotes i 0 empats; puntuació: 40,0% ± 11.2; profunditat: 7,31 vs 5,78; cap partida perduda per incidències. Temps: 282 ms.
+    Fitxers: exemple-20261227-145628.html, exemple-20261227-145628.csv.
+    Veiem que hem solucionat el timeout juntament amb altres proves sense incidències.  
