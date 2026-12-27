@@ -43,10 +43,22 @@ Hem implementat l'aprofundiment iteratiu (IDS) i el mecanisme de control del tem
     · 2a partida: victòria de profe1 (jugada 19). 1.133.890 nodes. Temps: 110 ms. Profunditat: 8.
     Comprovem així que el cotrol de temps funciona i trobem una debilitat, MyPlayer no té prou en compte les pedres del rival que estan apunt d'arribar a la meta.   
 
-- Prova 3: Challenge prova-10 contra profe1.
-    Resultats: 20 partides; 5 victòries, 15 derrotes i 0 empats; puntuació: 25,0% ± 9,9; profunditat mitjana: 6,77 vs 5,32; cap partida perduda per incidències.
+- Prova 3: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
+    Resultats: 20 partides; 5 victòries, 15 derrotes i 0 empats; puntuació: 25,0% ± 9,9; profunditat mitjana: 6,77 vs 5,32; cap partida perduda per incidències. 
     Fitxers: exemple-20261226-192809.html, exemple-20261226-192809.csv. 
     Veiem que hem perdut les 10 partides jugant amb blanques i hem guanyat la meitat jugant amb negres. No podem atribuir tot això a l'heurística per tant hem de fer varies comprovacions del nostre algorisme. 
 
+## 2026-12-26 · tag `v1.0-millora_balanc_explosions`
+Hem introduit una petita millora respecte l'herística bàsica que només tenia en compte la quantitat de pedres. Hem fet un balanç de les nostres millors explosions i les millors explorions del rival.
 
+- Prova 1: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
+    Resultats: 20 partides; 4 victòries, 16 derrotes i 0 empats; puntuació: 20,0% ± 9,2; profunditat: 6,45 vs 5,68; cap partida perduda per incidències. Temps: 260 ms.
+    Fitxers: exemple-20261227-130503.html, exemple-20261227-130503.csv.
+    Veiem que la nostra millora de l'herística ha fallat comppletament, ja que encara tenim més derrotes que amb l'heurística que ja teniem posada. 
 
+Hem fet una altre prova amb l'heurística antiga i veiem que funciona millor que la actual ja que ens ha donat més victòries. 
+
+- Prova 2: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
+    Resultats: 20 partides; 9 victòries, 11 derrotes i 0 empats; puntuació: 45,0% ± 11,4; profunditat: 7,67 vs 5,75; cap partida perduda per incidències. Temps: 289 ms. 
+    Fitxers: exemple-20261227-132015.html, exemple-20261227-132015.csv.
+    Veiem que la nostra millora de l'herística ha fallat completament, ja que encara tenim més derrotes que amb l'heurística que ja teniem posada. Per tant, la deixem de banda. El problema que seguim veient és que quan juguem blanques sempre perdem (les blanques comencen jugant).
