@@ -8,6 +8,7 @@ import edu.upc.epsevg.prop.bombardment.PlayerMove;
 import edu.upc.epsevg.prop.bombardment.PlayerType;
 import edu.upc.epsevg.prop.bombardment.SearchType;
 import java.util.List;
+import java.awt.Point;
 
 /**
  * EL VOSTRE JUGADOR. Esquelet de partida: canvieu-li el nom i implementeu la cerca.
@@ -46,9 +47,6 @@ public class MyPlayer implements IPlayer, IAuto {
     public PlayerMove move(GameStatus s) {
         timeoutReached = false;
         nodesExplorats=1;
-        System.out.println("[POSICIO] plies=" + s.getPlies()
-        + " torn=" + s.getCurrentPlayer()
-        + " fen=" + s.toFen());
 
         List<Move> jugades = s.getMoves();
         Move bestMove = jugades.get(0);
@@ -71,10 +69,7 @@ public class MyPlayer implements IPlayer, IAuto {
 
                     double score = - negamax (fill, depth-1, -beta, -alfa);
 
-                    if (timeoutReached) {
-                        throw new SearchTimeout();  
-                    }
-
+                    comprovarTimeout();
                     if (score > alfa) alfa=score;
                     if (score > itBestScore){
                        itBestScore=score; 
@@ -83,9 +78,7 @@ public class MyPlayer implements IPlayer, IAuto {
 
                 }
 
-                if (timeoutReached) {
-                    throw new SearchTimeout();
-                }
+                comprovarTimeout();
                 bestMove=itBestMove;
                 completeDepth= depth;
 
@@ -95,36 +88,25 @@ public class MyPlayer implements IPlayer, IAuto {
             
         }
 
-        System.out.println("[JUGADA] plies=" + s.getPlies()
-        + " jugada=" + bestMove
-        + " profunditat=" + completeDepth
-        + " nodes=" + nodesExplorats);
         return new PlayerMove(bestMove, nodesExplorats, completeDepth, SearchType.MINIMAX_IDS);
     }
-    private void analitzarJugades(GameStatus posicio, int depth) {
-
-    System.out.println("===== ANALISI DE JUGADES =====");
-    System.out.println("Posicio: " + posicio.toFen());
-
-    for (Move m : posicio.getMoves()) {
-
-        GameStatus fill = new GameStatus(posicio);
-        fill.movePiece(m);
-
-        timeoutReached = false;
-        nodesExplorats = 0;
-
-        double score = -negamax(fill, depth - 1, -INF, INF);
-
-        System.out.println("[ANALISI] " + m
-                + " -> " + score
-                + " | nodes: " + nodesExplorats);
-    }
-}
 
     @Override
     public void timeout() {
         timeoutReached = true;
+    }
+
+    private static class SearchTimeout extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+        public SearchTimeout() {
+            super(null, null, false, false);
+        }
+    }
+
+    private void comprovarTimeout() {
+        if (timeoutReached) {
+            throw new SearchTimeout();
+        }
     }
 
     @Override
@@ -134,8 +116,28 @@ public class MyPlayer implements IPlayer, IAuto {
 
     /** Heurística des del punt de vista de {@code p}. */
     private double evaluate(GameStatus s, PlayerType p) {
-        // TODO: la vostra heurística. Exemple trivial: diferència de pedres.
-        return s.getStoneCount(p) - s.getStoneCount(p.opposite());
+        double difPedres = s.getStoneCount(p) - s.getStoneCount(p.opposite());
+
+        /* Balanç d'explosions de moment incorrecte
+        int millorExplosioPropia=0;
+        int millorExplosioRival=0;
+
+        for ( Point pedra : s.getStones(p)){
+            int balanc =s.explosionBalance(pedra.x, pedra.y);
+
+            if (millorExplosioPropia<balanc) millorExplosioPropia=balanc;
+        }
+
+        for ( Point pedra : s.getStones(p.opposite())){
+            int balanc =s.explosionBalance(pedra.x, pedra.y);
+
+            if (millorExplosioRival<balanc) millorExplosioRival=balanc;
+        }
+
+        int balancExplosio = millorExplosioPropia - millorExplosioRival;
+        */
+       
+        return difPedres;
     }
 
     //Determinar si una partida ha acabat en victoria, derrota o empat respecte el jugador que té el torn
@@ -152,10 +154,7 @@ public class MyPlayer implements IPlayer, IAuto {
 
     //Valora les jugades i es queda amb la millor puntuació respecte el jugador que té el torn 
     private double negamax(GameStatus s, int depth, double alfa, double beta) {
-
-        if (timeoutReached) {
-            throw new SearchTimeout();
-        } 
+        comprovarTimeout(); 
 
         nodesExplorats++;
 
@@ -164,7 +163,9 @@ public class MyPlayer implements IPlayer, IAuto {
         }
 
         if (depth==0){
-            return evaluate(s, s.getCurrentPlayer());
+            double sc=  evaluate(s, s.getCurrentPlayer());
+            comprovarTimeout();
+            return sc;
         }
 
         List<Move> jugades = s.getMoves();
@@ -180,17 +181,12 @@ public class MyPlayer implements IPlayer, IAuto {
             double score= -negamax(fill, depth-1, -beta, -alfa);
 
             if (score>bestScore) bestScore=score;
-
             if (score > alfa) alfa=score;
-
             if (alfa >= beta) break;
         }
 
+        comprovarTimeout();
         return bestScore;
-    }
-
-    private static class SearchTimeout extends RuntimeException {
-        private static final long serialVersionUID = 1L;
     }
 
 }

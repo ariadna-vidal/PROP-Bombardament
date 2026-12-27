@@ -20,7 +20,7 @@ Hem aconseguit que explori fins nivells de profunditat 8 i 9 en proves amb 200 m
 
 Millora: Teniem finalScore que tornava el mateix numero per totes les derrotes sense tenir en compte si es perd abans o després, i l'hem actualitzat perque prioritzi les que perdem abans. 
 
-
+Millora: En una prova-10 haviem tingut una incidència amb el temps i hem decidit afegir més comprovacions de timeout dins la funció negamax. 
 
 
 ## 2. Heurística
