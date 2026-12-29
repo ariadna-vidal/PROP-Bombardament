@@ -74,9 +74,19 @@ Hem refet la cerca amb bitboards i hi hem afegit taula de transposicions.
 - Prova 2: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats. 
     Resultats: 20 partides; 5 victòries, 15 derrotes i 0 empats; puntuació: 25,0% ± 9,9; profunditat: 7,30 vs 5,63; cap partida perduda per incidències. Temps: 274 ms.
     Fitxers: exemple-20261229-141340.html, exemple-20261229-141340.csv.
-    Veiem que les millores implementades no són massa faborables, així que hem de descartar aquests canvis.
+    Veiem que les millores implementades no són massa faborables, així que hem de repassar on falla i millorar els errors. Sobretot treiem que aprofundir més no vol dir una millor cerca si no avaluem bé les posicions. 
 
 
-## 2026-12-29 · tag `v0.5-millores_en_la_cerca`
+## 2026-12-29 · tag `v0.5-millores_en_l'heurística`
 
+Hem estat estudiant possibles errors del nostre codi i al veure que tot s'esta executant bé hem decidit anar a per l'heurística. Hem introduit la millora de que avalui cada pedra diferent depenent de la fila en la que es troba. 
 
+- Prova 1: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats. 
+    Resultats: 20 partides; 14 victòries, 6 derrotes i 0 empats; puntuació: 70,0% ± 10,5; profunditat: prof. 6,25 vs 5,81; cap partida perduda per incidències. Temps: 280 ms.
+    Fitxers: exemple-20261229-171137.html, exemple-20261229-171137.csv.
+    Veiem que la millora ha donat bons resultats. Un altre aspecte important és que, en aquesta prova, hem explorat a menys profunditat en comparació amb les versions anteriors. Això ens deixa ben clar que és més important valorar correctament les posicions que explorar molts més nodes.  
+
+- Prova 2: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats. 
+    Resultats: 20 partides; 17 victòries, 3 derrotes i 0 empats; puntuació: 85,0% ± 8,2  profunditat: prof. 5,91 vs 5,44; cap partida perduda per incidències. Temps: 253 ms.
+    Fitxers: exemple-20261229-172738.html, exemple-20261229-172738.csv.
+    Hem fet una altra prova per assegurar que realment el nostre codi està funcionant bé i ho hem pogut confirmar.

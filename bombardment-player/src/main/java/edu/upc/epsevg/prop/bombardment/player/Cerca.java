@@ -1,7 +1,7 @@
 package edu.upc.epsevg.prop.bombardment.player;
 
 /**
- * Tria la jugada amb negamax, poda alfa-beta i aprofundiment iteratiu. Hi afegeix una taula de
+ * Tria la jugada amb negamax, poda alfa-beta i aprofundiment iteratiu, i una taula de
  * transposicions.
  *
  * <p>Tot es mira des del punt de vista de qui mou, que sempre avança cap amunt (vegeu {@link Tauler}).
@@ -19,6 +19,11 @@ final class Cerca {
 
     private static final int MAX_PROFUNDITAT = 64;
     private static final int MAX_JUGADES = 64;
+
+    //Punts que atribuim a cada fila (des de la fila 0 fins la 7)
+    private static final int[] PUNTS_AVANC = {
+        0, 0, 2, 10, 24, 40, 70, 0
+    };
 
     /** Es llança quan s'acaba el temps, per sortir de cop de tota la recursió. */
     private static final class TempsEsgotat extends RuntimeException {
@@ -164,9 +169,31 @@ final class Cerca {
         return -negamax(nouJo, nouRival, prof - 1, nivell + 1, -beta, -alfa);
     }
 
-    /** Heurística de les primeres versions: diferència de pedres, a 100 punts cadascuna. */
+    //Avalua una posició tenint en compte el material i l'avançament. Sempre des del punt de vista de qui mou.
     private static int avalua(long jo, long rival) {
-        return 100 * (Long.bitCount(jo) - Long.bitCount(rival));
+
+        int material = 100 * (Long.bitCount(jo) - Long.bitCount(rival));
+
+        int avancJo = avaluaAvanc(jo);
+        int avancRival = avaluaAvanc(Tauler.gira(rival));
+
+        return material + avancJo - avancRival;
+    }
+
+
+    //Calcula els punts d'avançament de les pedres segons la fila.
+    private static int avaluaAvanc(long pedres) {
+
+        int total = 0;
+
+        for (int fila = 2; fila <= 6; fila++) {
+
+            int quantitat = Long.bitCount((pedres >>> (fila * 8)) & 0xFFL);
+
+            total += quantitat * PUNTS_AVANC[fila];
+        }
+
+        return total;
     }
 
     // ------------------------------------------------------------------ jugades
