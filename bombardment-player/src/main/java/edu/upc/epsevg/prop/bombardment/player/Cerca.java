@@ -21,9 +21,10 @@ final class Cerca {
     private static final int MAX_JUGADES = 64;
 
     //Punts que atribuim a cada fila (des de la fila 0 fins la 7)
-    private static final int[] PUNTS_AVANC = {
-        0, 0, 2, 10, 24, 40, 70, 0
-    };
+    private static final int[] PUNTS_AVANC = {0, 0, 2, 10, 24, 40, 70, 0};
+
+    // Guardem les dues millors killer moves de cada nivell.
+    private final int[][] killerMoves = new int[MAX_PROFUNDITAT + 1][2];
 
     /** Es llança quan s'acaba el temps, per sortir de cop de tota la recursió. */
     private static final class TempsEsgotat extends RuntimeException {
@@ -64,6 +65,12 @@ final class Cerca {
         nodes = 0;
         profunditat = 0;
         valor = 0;
+
+        // Reiniciem les killer moves al principi de cerca nova.
+        for (int nivell = 0; nivell <= MAX_PROFUNDITAT; nivell++) {
+            killerMoves[nivell][0] = -1;
+            killerMoves[nivell][1] = -1;
+        }
 
         int n = generaJugades(jo, rival, 0);
         millorArrel = jugades[0][0];
@@ -148,7 +155,10 @@ final class Cerca {
                 millorJugada = jugada;
             }
             if (v > alfa) alfa = v;
-            if (alfa >= beta) break;
+            if (alfa >= beta){
+                registraKiller(nivell, jugada);
+                break;
+            }
         }
 
         if (ambTaula) {
@@ -198,6 +208,18 @@ final class Cerca {
 
         return total;
     }
+
+    // Desa una jugada que ha provocat una poda, sempre que sigui un pas.
+    private void registraKiller(int nivell, int jugada){
+
+        if (esExplosio(jugada)) return;
+
+        if (killerMoves[nivell][0] != jugada) {
+            killerMoves[nivell][1] = killerMoves[nivell][0];
+            killerMoves[nivell][0] = jugada;
+        }
+    }
+
 
     // ------------------------------------------------------------------ jugades
 
@@ -262,7 +284,11 @@ final class Cerca {
                 } else {
                     puntuacions[i] = -10000 + balanc;
                 }
-            } else {
+            } else if (jugada == killerMoves[nivell][0]){
+                puntuacions[i]= 9000;
+            } else if (jugada == killerMoves[nivell][1]){
+                puntuacions[i]= 8999;
+            }else {
                 puntuacions[i] = 0;
             }
         }

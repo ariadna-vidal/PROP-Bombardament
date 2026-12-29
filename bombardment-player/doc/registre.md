@@ -92,7 +92,7 @@ Hem estat estudiant possibles errors del nostre codi i al veure que tot s'esta e
     Hem fet una altra prova per assegurar que realment el nostre codi està funcionant bé i ho hem pogut confirmar.
 
 
-## 2026-12-29 · tag `v0.6-ordenació_jugades`
+## 2026-12-29 · tag `v0.6-ordenació_jugades_final`
 Hem incorporat una millora en l'ordenació de les jugades. Ara, abans d'explorar-les, calculem una puntuació per prioritzar les explosions més favorables.
 
 - Prova 1: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
@@ -108,3 +108,11 @@ Hem incorporat una millora en l'ordenació de les jugades. Ara, abans d'explorar
     Fitxers: exemple-20261229-195938.html, exemple-20261229-195938.csv.
 
 Veiem que els resultats són força bons i que hem aconseguit arribar a una puntuació màxima del 82,5%. Tot i això, els resultats varien entre les diferents proves. També veiem que la profunditat assolida ha anat augmentant en les dues últimes proves, ha aconseguit explorar més jugades i pot ser degut a la facilitat de trobar jugades bones amb la millora incorporada. 
+
+## 2026-12-29 · tag `v0.7-implementació_killer_moves`
+Implementem Killer Moves per millorar l'ordenació de les jugades. Guardem les dues jugades que han provocat talls beta per cada nivell de cerca, excloent-ne les explosions.
+
+- Prova 1: Challenge MyPlayer vs profe1.  200 ms/jugada, 1 en paral·lel, jugadors aïllats.
+    Resultat: 100 partides; 92 victòries; 4 derrotes; 4 empat, puntuació 94,0% ± 2,2; profunditat 7,89 vs 5,90. Temps total: 1353 s.
+    Fitxers: exemple-20261229-211952.html, exemple-20261229-211952.csv.
+    Veiem que el nostre jugador obté uns resultats molt bons. També observem que assoleix una profunditat mitjana superior a la de profe1. Això és degut a què aquesta tècnica prioritza jugades que poden provocar talls beta, podem descartar branques abans i reduir l'esforç de cerca. D'aquesta manera, estalviem temps que es pot dedicar a explorar altres jugades amb més profunditat.
