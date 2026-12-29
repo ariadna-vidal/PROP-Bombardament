@@ -4,23 +4,30 @@ Membres: Ariadna Vidal i Pablo De Vicente-tutor
 
 ## 1. Millores i optimitzacions
 
-1.1. Implemetació negamax amb poda alfa-beta
+1.1. Negamax amb poda alfa-beta (v0.1)
+Què millora. Permet triar la jugada tenint en compte les respostes del rival, i no només el tauler actual.
+Com ho fa. Negamax és un minimax que aprofita que el que és bo per a un jugador és dolent per a l’altre: el valor d’una posició és el màxim dels valors dels fills canviats de signe. La poda alfa-beta deixa d’explorar una branca quan ja se sap que el rival no la permetria. El resultat és el mateix que sense poda, amb menys nodes.
+Proves. Manuals, a profunditat 2: dues victòries contra un humà, dues contra l’aleatori i una derrota contra profe1. No hem comparat la cerca amb i sense poda alfa-beta.
 
-Hem implementat Negamax amb poda alfa-beta per explorar les possibles jugades i trobar la que dona millor resultat.
+1.2. Aprofundiment iteratiu (v0.2)
+Què millora. Aprofita tot el temps disponible sense haver de fixar la profunditat per endavant.
+Com ho fa. Cerca a profunditat 1, després 2, després 3, fins que s’acaba el temps. Si una iteració no acaba, és queda amb el resultat de l'última iteració acabada. A més, cada iteració ajuda la següent, perquè la millor jugada trobada es prova primer.
+Proves. Vam passar de profunditat 2 a 8 i 9 a 200 ms i vam guanyar tres partides manuals contra profe1. 
 
-L'algorisme primer comprova si la partida ha acabat. Si no és així, mira si hem arribat a profunditat 0 i, en aquest cas, avalua la posició amb evaluate(). Si encara podem continuar explorant, creem una còpia del tauler per cada moviment possible i cridem Negamax recursivament per veure quin resultat tindria cada jugada. Fem servir la poda alfa-beta per deixar d'explorar les branques que ja sabem que no poden millorar el resultat.
+1.3. Control del temps (v0.2 i v0.3)
+Què millora. Evita perdre partides per no respondre a temps.
+Com ho fa. Quan s’acaba el temps, el motor crida timeout() des d’un altre fil i es posa a cert una variable volatile. Cada node la consulta. Si és certa, llança una excepció que surt de cop de tota la recursió. L’excepció no guarda la traça. 
+Proves. Amb la v0.3 vam tenir una partida perduda per temps en un challenge de 20, i vam afegir més comprovacions. En les següents proves ja no vam tenir cap altre incidència amb el temps.
 
-Hem comprovat que MyPlayer és capaç d'obrir-se camí i trobar jugades guanyadores contra el jugador humà i Random. Tot i això, encara ens falta provar més situacions, detectar possibles punts febles i augmentar la profunditat de cerca per aconseguir que jugui millor. 
 
-1.2. Implementació control de temps i IDS 
 
-Hem implementat IDS de forma que comença explorant depth 1 i l'anem augmentant fins que arribi al temps límit. (el temps controlat amb la variable timeOutReached i llençant una excepció SearchTimeOut). A cada profunditat analitzem totes les jugades i guardem la millor. Aixi el millor moviment serà el millor de l'última iteració acabada. 
 
-Hem aconseguit que explori fins nivells de profunditat 8 i 9 en proves amb 200 ms i fins a 12 en proves amab 50ms. Tot i això, tenir més profunditat no significa necessàriament jugar millor, com hem vist en els primers resultats contra profe1. Encara hem de millorar la manera com valorem les posicions.
 
-Millora: Teniem finalScore que tornava el mateix numero per totes les derrotes sense tenir en compte si es perd abans o després, i l'hem actualitzat perque prioritzi les que perdem abans. 
 
-Millora: En una prova-10 haviem tingut una incidència amb el temps i hem decidit afegir més comprovacions de timeout dins la funció negamax. 
+
+
+
+
 
 
 ## 2. Heurística
