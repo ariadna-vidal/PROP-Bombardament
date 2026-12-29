@@ -14,6 +14,7 @@ final class Cerca {
     static final int SENSE_AVANC = 2;
     static final int SENSE_ORDRE = 4;
     static final int SENSE_KILLERS = 8;
+    static final int SENSE_HISTORIAL = 16;
 
     static final int VICTORIA = 30000;
     /** A partir d'aquest valor, el resultat és una victòria demostrada i no una estimació. */
@@ -28,6 +29,7 @@ final class Cerca {
 
     // Guardem les dues millors killer moves de cada nivell.
     private final int[][] killerMoves = new int[MAX_PROFUNDITAT + 1][2];
+    private final int[][] historial = new int[2][4096];
 
     /** Es llança quan s'acaba el temps, per sortir de cop de tota la recursió. */
     private static final class TempsEsgotat extends RuntimeException {
@@ -43,6 +45,7 @@ final class Cerca {
     private final boolean ambAvanc;
     private final boolean ambOrdre;
     private final boolean ambKillers;
+    private final boolean ambHistorial;
 
     // Una fila per nivell de l'arbre: així no es creen objectes durant la cerca
     final int[][] jugades = new int[MAX_PROFUNDITAT + 1][MAX_JUGADES];
@@ -67,6 +70,7 @@ final class Cerca {
         ambAvanc = (desactivades & SENSE_AVANC) == 0;
         ambOrdre = (desactivades & SENSE_ORDRE) == 0;
         ambKillers = (desactivades & SENSE_KILLERS) == 0;
+        ambHistorial = (desactivades & SENSE_HISTORIAL) == 0;
     }
 
     /** Aprofundiment iteratiu: cerca a profunditat 1, 2, 3... fins que s'acaba el temps. */
@@ -80,7 +84,7 @@ final class Cerca {
             killerMoves[nivell][0] = -1;
             killerMoves[nivell][1] = -1;
         }
-
+        for (int[] h : historial) java.util.Arrays.fill(h, 0);
         int n = generaJugades(jo, rival, 0);
         millorArrel = jugades[0][0];
         for (int i = 0; i < n; i++) {
@@ -168,6 +172,7 @@ final class Cerca {
             if (v > alfa) alfa = v;
             if (alfa >= beta){
                 if (ambKillers) registraKiller(nivell, jugada);
+                if (ambHistorial && !esExplosio(jugada)) historial[nivell & 1][jugada] += prof * prof;
                 break;
             }
         }
@@ -285,22 +290,22 @@ final class Cerca {
             int desti = jugada / 64;
 
             if (jugada == jugadaPrioritaria) {
-                puntuacions[i] = 1000000;
+                puntuacions[i] = 2_000_000_000;
             } else if (origen == desti) {
                 long zona = Tauler.ZONA[origen];
                 int balanc = Long.bitCount(rival & zona) - Long.bitCount(jo & zona);
 
                 if (balanc >= 0) {
-                    puntuacions[i] = 10000 + balanc;
+                    puntuacions[i] = 1_000_000_000 + balanc;
                 } else {
                     puntuacions[i] = -10000 + balanc;
                 }
             } else if (jugada == killerMoves[nivell][0]){
-                puntuacions[i]= 9000;
+                puntuacions[i]= 900_000_001;
             } else if (jugada == killerMoves[nivell][1]){
-                puntuacions[i]= 8999;
+                puntuacions[i]= 900_000_000;
             }else {
-                puntuacions[i] = 0;
+                puntuacions[i] = Math.min(800_000_000, historial[nivell & 1][jugada]);
             }
         }
         // Ordenació per inserció, de major a menor puntuació.
