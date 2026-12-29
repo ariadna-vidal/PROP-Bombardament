@@ -11,6 +11,9 @@ final class Cerca {
 
     // Per als experiments: cada bit desactiva una millora
     static final int SENSE_TAULA = 1;
+    static final int SENSE_AVANC = 2;
+    static final int SENSE_ORDRE = 4;
+    static final int SENSE_KILLERS = 8;
 
     static final int VICTORIA = 30000;
     /** A partir d'aquest valor, el resultat és una victòria demostrada i no una estimació. */
@@ -37,6 +40,9 @@ final class Cerca {
 
     private final TaulaTransposicions taula;
     private final boolean ambTaula;
+    private final boolean ambAvanc;
+    private final boolean ambOrdre;
+    private final boolean ambKillers;
 
     // Una fila per nivell de l'arbre: així no es creen objectes durant la cerca
     final int[][] jugades = new int[MAX_PROFUNDITAT + 1][MAX_JUGADES];
@@ -48,7 +54,7 @@ final class Cerca {
     volatile boolean atura;
     /** Límit de nodes, només per generar partides d'entrenament. */
     long maxNodes = Long.MAX_VALUE;
-
+    int maxProfunditat = MAX_PROFUNDITAT;
     // Resultats de la darrera cerca
     long nodes;
     int profunditat;
@@ -58,6 +64,9 @@ final class Cerca {
     Cerca(int desactivades, int bitsTaula) {
         this.taula = new TaulaTransposicions(bitsTaula);
         ambTaula = (desactivades & SENSE_TAULA) == 0;
+        ambAvanc = (desactivades & SENSE_AVANC) == 0;
+        ambOrdre = (desactivades & SENSE_ORDRE) == 0;
+        ambKillers = (desactivades & SENSE_KILLERS) == 0;
     }
 
     /** Aprofundiment iteratiu: cerca a profunditat 1, 2, 3... fins que s'acaba el temps. */
@@ -78,7 +87,7 @@ final class Cerca {
             if (arribaALaMeta(jugades[0][i])) return jugades[0][i];
         }
         try {
-            for (int p = 1; p <= MAX_PROFUNDITAT; p++) {
+            for (int p = 1; p <= maxProfunditat; p++) {
                 valor = cercaArrel(jo, rival, n, p);
                 profunditat = p;
                 if (Math.abs(valor) >= GUANYADA) break;      // ja sabem com acaba la partida
@@ -94,7 +103,8 @@ final class Cerca {
      * temps s'acaba a mitja iteració, millorArrel és aquella mateixa o una que l'ha superada.
      */
     private int cercaArrel(long jo, long rival, int n, int prof) {
-        ordenaJugades(jo, rival, 0, n, millorArrel);
+        if (ambOrdre) ordenaJugades(jo, rival, 0, n, millorArrel);
+        else posaPrimera(jugades[0], n, millorArrel);
         int alfa = -INFINIT;
         for (int i = 0; i < n; i++) {
             int jugada = jugades[0][i];
@@ -143,7 +153,8 @@ final class Cerca {
         // 2. Exploració de les jugades: primer, la de la taula
         int n = generaJugades(jo, rival, nivell);
         // Prioritza la jugada de la taula i ordena la resta.
-        ordenaJugades(jo, rival, nivell, n, jugadaTaula);
+        if (ambOrdre) ordenaJugades(jo, rival, nivell, n, jugadaTaula);
+        else if (jugadaTaula >= 0) posaPrimera(jugades[nivell], n, jugadaTaula);
 
         int alfaInicial = alfa;
         int millorValor = -INFINIT, millorJugada = 0;
@@ -156,7 +167,7 @@ final class Cerca {
             }
             if (v > alfa) alfa = v;
             if (alfa >= beta){
-                registraKiller(nivell, jugada);
+                if (ambKillers) registraKiller(nivell, jugada);
                 break;
             }
         }
@@ -184,10 +195,10 @@ final class Cerca {
     }
 
     //Avalua una posició tenint en compte el material i l'avançament. Sempre des del punt de vista de qui mou.
-    private static int avalua(long jo, long rival) {
+    int avalua(long jo, long rival) {
 
         int material = 100 * (Long.bitCount(jo) - Long.bitCount(rival));
-
+        if (!ambAvanc) return material;
         int avancJo = avaluaAvanc(jo);
         int avancRival = avaluaAvanc(Tauler.gira(rival));
 

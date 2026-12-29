@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import edu.upc.epsevg.prop.bombardment.GameStatus;
 import edu.upc.epsevg.prop.bombardment.Move;
 import edu.upc.epsevg.prop.bombardment.PlayerType;
+
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -30,6 +32,20 @@ class CercaTest {
         long b = Tauler.pedres(s, 1), n = Tauler.pedres(s, -1);
         return s.getCurrentPlayer() == PlayerType.PLAYER1 ? new long[]{b, n}
                 : new long[]{Tauler.gira(n), Tauler.gira(b)};
+    }
+
+    private static List<long[]> posicionsAtzar(int quantes) {
+        Random rnd = new Random(5);
+        List<long[]> posicions = new ArrayList<>();
+        while (posicions.size() < quantes) {
+            GameStatus s = new GameStatus(8);
+            for (int i = 0; i < 20 && !s.isGameOver(); i++) {
+                List<Move> moves = s.getMoves();
+                s.movePiece(moves.get(rnd.nextInt(moves.size())));
+            }
+            if (!s.isGameOver()) posicions.add(bitboards(s));
+        }
+        return posicions;
     }
 
     @Test
@@ -125,5 +141,32 @@ class CercaTest {
                 s.movePiece(m);
             }
         }
+    }
+
+    @Test
+    void avaluaEsSimetrica() {
+        Cerca c = cerca(0);
+        for (long[] p : posicionsAtzar(300)) {
+            long jo = p[0], rival = p[1];
+            assertEquals(c.avalua(jo, rival), -c.avalua(Tauler.gira(rival), Tauler.gira(jo)));
+        }
+    }
+
+    @Test
+    void ordenarNoCanviaElValor() {
+        Cerca amb = cerca(Cerca.SENSE_TAULA);
+        Cerca sense = cerca(Cerca.SENSE_TAULA + Cerca.SENSE_ORDRE);
+        amb.maxProfunditat = 5;
+        sense.maxProfunditat = 5;
+        long nodesAmb = 0, nodesSense = 0;
+        for (long[] p : posicionsAtzar(30)) {
+            amb.millorJugada(p[0], p[1]);
+            sense.millorJugada(p[0], p[1]);
+            assertEquals(sense.valor, amb.valor);
+            nodesAmb += amb.nodes;
+            nodesSense += sense.nodes;
+        }
+        System.out.println("Nodes amb ordre: " + nodesAmb + ", sense ordre: " + nodesSense);
+        assertTrue(nodesAmb < nodesSense);
     }
 }

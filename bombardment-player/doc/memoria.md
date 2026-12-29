@@ -87,7 +87,7 @@ Obligatòria, encara que no n'hàgiu fet servir (en aquest cas, digueu-ho). Vege
 
 | Eina | Per a què (part del codi o de la memòria) | Exemples de peticions |
 |---|---|---|
-| Claude (Anthropic) | Escriptura de la memoria | Redacta la memoria correctamente y pon en una tabla el resumen de los resultados. |
-|  |  |  |
+| Claude | Escriptura de la memoria | Redacta la memoria correctamente y pon en una tabla el resumen de los resultados. |
+| Claude | Planificacio de treball | Haz una guia detallada por pasos de que debemos hacer para poder ganar a el profe1. |
 
 Valoració breu: en què us ha ajudat i en què no.
