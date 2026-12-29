@@ -59,15 +59,24 @@ Hem tornat a comprovar l'heurística antiga i hem trobat un detall important res
     Podem descartar que jugar amb les blanques sigui sempre un problema i hem de revisar el control de temps.
 
 Hem afegit més comprovacions de timeout i amb varies proves-10 hem vist que no hem tinugt cap incidència, per tant, el control de temps està controlat i seguim estudiant heurística.
+
 - Prova 4: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats. 
     Resultats: 20 partides; 8 victòries, 12 derrotes i 0 empats; puntuació: 40,0% ± 11.2; profunditat: 7,31 vs 5,78; cap partida perduda per incidències. Temps: 282 ms.
-    Fitxers: exemple-20261227-145628.html, exemple-20261227-145628.csv.
-    Veiem que hem solucionat el timeout juntament amb altres proves sense incidències.  
+    Fitxers: exemple-20261227-145628.html, exemple-20261227-145628.csv. Veiem que hem solucionat el timeout juntament amb altres proves sense incidències.  
 
 ## 2026-12-28 · tag `v0.4-millores_en_la_cerca`
 
 Hem refet la cerca amb bitboards i hi hem afegit taula de transposicions.
 
 - Prova 1: Challenge benchmark-A MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats. 
-    Resultats: MyPlayer vs profe1: 4-16-0 (V-D-T)  puntuació; 20.0% ± 9.2  Elo -241  plies 77.3  prof. 7.43 vs 5.73 Temps total: 279 s Fitxers: experiments/2026-12-28-120546.html i .csv.
+    Resultats: MyPlayer vs profe1: 4-16-0 (V-D-T)  puntuació; 20.0% ± 9.2  Elo -241  plies 77.3  prof. 7.43 vs 5.73 Temps total: 279 s Fitxers: exemple-2026-12-28-120546.html i exemple-2026-12-28-120546.csv. 
+
+- Prova 2: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats. 
+    Resultats: 20 partides; 5 victòries, 15 derrotes i 0 empats; puntuació: 25,0% ± 9,9; profunditat: 7,30 vs 5,63; cap partida perduda per incidències. Temps: 274 ms.
+    Fitxers: exemple-20261229-141340.html, exemple-20261229-141340.csv.
+    Veiem que les millores implementades no són massa faborables, així que hem de descartar aquests canvis.
+
+
+## 2026-12-29 · tag `v0.5-millores_en_la_cerca`
+
 
