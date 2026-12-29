@@ -15,6 +15,7 @@ final class Cerca {
     static final int SENSE_ORDRE = 4;
     static final int SENSE_KILLERS = 8;
     static final int SENSE_HISTORIAL = 16;
+    static final int SENSE_PVS = 32;
     static final int SENSE_FILTRE = 128;
 
     static final int VICTORIA = 30000;
@@ -54,6 +55,7 @@ final class Cerca {
     private final boolean ambKillers;
     private final boolean ambHistorial;
     private final boolean ambFiltre;
+    private final boolean ambPVS;
 
     // Una fila per nivell de l'arbre: així no es creen objectes durant la cerca
     final int[][] jugades = new int[MAX_PROFUNDITAT + 1][MAX_JUGADES];
@@ -80,6 +82,7 @@ final class Cerca {
         ambKillers = (desactivades & SENSE_KILLERS) == 0;
         ambHistorial = (desactivades & SENSE_HISTORIAL) == 0;
         ambFiltre = (desactivades & SENSE_FILTRE) == 0;
+        ambPVS = (desactivades & SENSE_PVS) == 0;
     }
 
     /** Aprofundiment iteratiu: cerca a profunditat 1, 2, 3... fins que s'acaba el temps. */
@@ -173,7 +176,13 @@ final class Cerca {
         int millorValor = -INFINIT, millorJugada = 0;
         for (int i = 0; i < n; i++) {
             int jugada = jugades[nivell][i];
-            int v = cercaFill(jo, rival, jugada, prof, nivell, alfa, beta);
+            int v;
+            if (!ambPVS || i == 0) {
+                v = cercaFill(jo, rival, jugada, prof, nivell, alfa, beta);
+            } else {
+                v = cercaFill(jo, rival, jugada, prof, nivell, alfa, alfa + 1);
+                if (v > alfa && v < beta) v = cercaFill(jo, rival, jugada, prof, nivell, alfa, beta);
+            }
             if (v > millorValor) {
                 millorValor = v;
                 millorJugada = jugada;
