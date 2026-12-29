@@ -35,13 +35,17 @@ Proves. CercaTest comprova que les jugades i la victòria immediata coincideixen
 | v0.3 (prova 4)	| 40,0% ± 11,2	| 2.490.000	| 7,31	| exemple-20261227-145628 |
 | v0.4	| 20,0% ± 9,2	| 9.160.000	| 7,43	| exemple-20261228-120546 |
 
+- 1.5. Ordenació de jugades (v0.6)
+Què millora. Intenta reduir el temps necessari per trobar bones jugades explorant primer les jugades més prometedores.
+Com ho fa. Hem incorporat un sistema de puntuació per ordenar les jugades abans d'explorar-les. Primer es prova la millor jugada guardada a la taula de transposicions. Després es prioritzen les explosions segons el seu balanç (pedres rivals eliminades - pedres pròpies). Les explosions amb un balanç positiu o nul es proven abans que els passos, mentre que les explosions desfavorables queden al final. També hem ampliat la generació de jugades per incloure totes les explosions legals. Ho hem implementat creant una matriu de puntuacions a part per cada nivell de cerca. 
+Proves. Hem realitzat quatre challenges de 20 partides contra profe1, a 200 ms per jugada. Els resultats han estat variables, però hem aconseguit arribar al 85,0% en la millor prova.
+
 
 ## 2. Heurística
 
 L'heurística bàsica del nostre jugador es basava principalment en la diferència de pedres entre els dos jugadors. És a dir, valorava positivament les posicions en què teníem més pedres que el rival i negativament aquelles en què en teníem menys.
 
 - 2.1. Primera millora a l'heurística (v0.5)
-
 El problema d'aquesta valoració és que no tenia en compte la situació de les pedres dins del tauler. Per exemple, dues posicions podien tenir exactament el mateix nombre de pedres, però en una les nostres pedres podien estar molt més a prop de la fila d'arribada que en l'altra, en aquestes dues situacions es considerava que tenien el mateix valor.
 
 Per solucionar-ho, hem incorporat una nova característica: l'avançament de les pedres cap a la fila objectiu. A partir d'aquesta millora, el jugador avalua dos aspectes: material (la diferència entre el nombre de pedres pròpies i les del rival) i avançament (la posició de les pedres respecte de la seva fila de sortida i la seva meta).
@@ -64,6 +68,10 @@ Challenges contra profe1, de 20 partides cadascun. La profunditat és la mitjana
 | v0.4 | 4-16-0 | 20,0% ± 9,2 | 7,43 vs 5,73 | 0 | `exemple-20261228-120546` |
 | v0.5, prova 1  | 14-6-0 | 70,0% ± 10,5 | prof. 6,25 vs 5,81 | 0 | `exemple-20261229-171137` |
 | v0.5, prova 2  | 17-3-0 | 85,0% ± 8,2 | prof. 5,91 vs 5,44 | 0 | `exemple-20261229-172738` |
+| v0.6, prova 1 | 15-3-2 | 80,0% ± 8,4 | 6,44 vs 6,04 | 0 | `exemple-20261229-181503` |
+| v0.6, prova 2 | 13-6-1 | 67,5% ± 10,4 | 5,98 vs 5,85 | 0 | `exemple-20261229-182025` |
+| v0.6, prova 3 | 14-2-4 | 80,0% ± 7,6 | 7,48 vs 7,01 | 0 | `exemple-20261229-183926` |
+| v0.6, prova 4 | 15-1-4 | 85,0% ± 6,4 | 7,72 vs 7,14 | 0 | `exemple-20261229-184601` |
 
 
 ## 4. Declaració d'ús de la IA

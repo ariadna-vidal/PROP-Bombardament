@@ -90,3 +90,26 @@ Hem estat estudiant possibles errors del nostre codi i al veure que tot s'esta e
     Resultats: 20 partides; 17 victòries, 3 derrotes i 0 empats; puntuació: 85,0% ± 8,2  profunditat: prof. 5,91 vs 5,44; cap partida perduda per incidències. Temps: 253 ms.
     Fitxers: exemple-20261229-172738.html, exemple-20261229-172738.csv.
     Hem fet una altra prova per assegurar que realment el nostre codi està funcionant bé i ho hem pogut confirmar.
+
+
+## 2026-12-29 · tag `v0.6-ordenació_jugades`
+Hem incorporat una millora en l'ordenació de les jugades. Ara, abans d'explorar-les, calculem una puntuació per prioritzar les explosions més favorables.
+
+- Prova 1: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
+    Resultats: 20 partides; 15 victòries, 3 derrotes i 2 empats; puntuació: 80,0% ± 8,4; profunditat mitjana: 6,44 vs 6,04; cap partida perduda per incidències. Temps: 274 ms.
+    Fitxers: exemple-20261229-181503.html, exemple-20261229-181503.csv.
+
+- Prova 2: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
+    Resultats: 20 partides; 13 victòries, 6 derrotes i 1 empat; puntuació: 67,5% ± 10,4; profunditat mitjana: 5,98 vs 5,85; cap partida perduda per incidències. Temps: 303 ms.
+    Fitxers: exemple-20261229-182025.html, exemple-20261229-182025.csv.
+    Observem que ens hem passat molt poc del límit de 300 ms però tampoc hem perdut per incidències, cal estar alerta. 
+
+- Prova 3: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
+    Resultats: 20 partides; 14 victòries, 2 derrotes i 4 empats; puntuació: 80,0% ± 7,6; profunditat mitjana: 7,48 vs 7,01; cap partida perduda per incidències. Temps: 245 ms.
+    Fitxers: exemple-20261229-183926.html, exemple-20261229-183926.csv.
+
+- Prova 4: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
+    Resultats: 20 partides; 15 victòries, 1 derrota i 4 empats; puntuació: 85,0% ± 6,4; profunditat mitjana: 7,72 vs 7,14; cap partida perduda per incidències. Temps: 235 ms.
+    Fitxers: exemple-20261229-184601.html, exemple-20261229-184601.csv.
+
+Veiem que els resultats són força bons i que hem aconseguit arribar a una puntuació màxima del 85,0%. Tot i això, els resultats varien entre les diferents proves. També veiem que la profunditat assolida ha anat augmentant en les dues últimes proves, ha aconseguit explorar més jugades i pot ser degut a la facilitat de trobar jugades bones amb la millora incorporada. 

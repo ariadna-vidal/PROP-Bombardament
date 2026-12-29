@@ -40,6 +40,9 @@ final class Cerca {
     // Una fila per nivell de l'arbre: així no es creen objectes durant la cerca
     final int[][] jugades = new int[MAX_PROFUNDITAT + 1][MAX_JUGADES];
 
+    // Puntuacions temporals de les jugades, separades per nivell de cerca.
+    private final int[][] puntuacionsJugades = new int[MAX_PROFUNDITAT + 1][MAX_JUGADES];
+
     /** L'activa el fil del motor quan s'acaba el temps. */
     volatile boolean atura;
     /** Límit de nodes, només per generar partides d'entrenament. */
@@ -180,7 +183,6 @@ final class Cerca {
         return material + avancJo - avancRival;
     }
 
-
     //Calcula els punts d'avançament de les pedres segons la fila.
     private static int avaluaAvanc(long pedres) {
 
@@ -216,15 +218,8 @@ final class Cerca {
             for (long d = Tauler.PASSOS[c] & buides; d != 0; d &= d - 1) {
                 llista[n++] = c + 64 * Long.numberOfTrailingZeros(d);
             }
-            // Una explosió que no toca cap rival només és un suïcidi
-            if ((Tauler.ZONA[c] & rival) != 0) llista[n++] = c + 64 * c;
-        }
-        if (n == 0) {
-            // Sense passos ni explosions útils: cal immolar una pedra
-            for (long pedres = jo; pedres != 0; pedres &= pedres - 1) {
-                int c = Long.numberOfTrailingZeros(pedres);
-                llista[n++] = c + 64 * c;
-            }
+            //Hem de tenir en compte totes les explosions
+            llista[n++] = c + 64 * c;
         }
         return n;
     }
@@ -243,5 +238,46 @@ final class Cerca {
 
     private static int valorDesDeTaula(int v, int nivell) {
         return v >= GUANYADA ? v - nivell : v <= -GUANYADA ? v + nivell : v;
+    }
+
+    //Ordena les jugades -> jugada prioritària, explosions favorables, passos i explosions desfavorables
+    private void ordenaJugades(long jo, long rival, int nivell, int n, int jugadaPrioritaria) {
+        int[] llista = jugades[nivell];
+        int[] puntuacions = puntuacionsJugades[nivell];
+        // Puntuació de cada jugada.
+        for (int i = 0; i < n; i++) {
+            int jugada = llista[i];
+            int origen = jugada % 64;
+            int desti = jugada / 64;
+
+            if (jugada == jugadaPrioritaria) {
+                puntuacions[i] = 1000000;
+            } else if (origen == desti) {
+                long zona = Tauler.ZONA[origen];
+                int balanc = Long.bitCount(rival & zona) - Long.bitCount(jo & zona);
+
+                if (balanc >= 0) {
+                    puntuacions[i] = 10000 + balanc;
+                } else {
+                    puntuacions[i] = -10000 + balanc;
+                }
+            } else {
+                puntuacions[i] = 0;
+            }
+        }
+        // Ordenació per inserció, de major a menor puntuació.
+        for (int i = 1; i < n; i++) {
+            int jugada = llista[i];
+            int puntuacio = puntuacions[i];
+            int j = i - 1;
+
+            while (j >= 0 && puntuacions[j] < puntuacio) {
+                llista[j + 1] = llista[j];
+                puntuacions[j + 1] = puntuacions[j];
+                j--;
+            }
+            llista[j + 1] = jugada;
+            puntuacions[j + 1] = puntuacio;
+        }
     }
 }
