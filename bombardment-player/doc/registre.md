@@ -63,3 +63,11 @@ Hem afegit més comprovacions de timeout i amb varies proves-10 hem vist que no 
     Resultats: 20 partides; 8 victòries, 12 derrotes i 0 empats; puntuació: 40,0% ± 11.2; profunditat: 7,31 vs 5,78; cap partida perduda per incidències. Temps: 282 ms.
     Fitxers: exemple-20261227-145628.html, exemple-20261227-145628.csv.
     Veiem que hem solucionat el timeout juntament amb altres proves sense incidències.  
+
+## 2026-12-28 · tag `v0.4-millores_en_la_cerca`
+
+Hem refet la cerca amb bitboards i hi hem afegit taula de transposicions.
+
+- Prova 1: Challenge benchmark-A MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats. 
+    Resultats: MyPlayer vs profe1: 4-16-0 (V-D-T)  puntuació; 20.0% ± 9.2  Elo -241  plies 77.3  prof. 7.43 vs 5.73 Temps total: 279 s Fitxers: experiments/2026-12-28-120546.html i .csv.
+
