@@ -15,6 +15,7 @@ final class Cerca {
     static final int SENSE_ORDRE = 4;
     static final int SENSE_KILLERS = 8;
     static final int SENSE_HISTORIAL = 16;
+    static final int SENSE_FILTRE = 128;
 
     static final int VICTORIA = 30000;
     /** A partir d'aquest valor, el resultat és una victòria demostrada i no una estimació. */
@@ -25,7 +26,13 @@ final class Cerca {
     private static final int MAX_JUGADES = 64;
 
     //Punts que atribuim a cada fila (des de la fila 0 fins la 7)
-    private static final int[] PUNTS_AVANC = {0, 0, 2, 10, 24, 40, 70, 0};
+        static final int[][] LLISTES = {
+        {0, 0, 2, 10, 24, 40, 70, 0},     // 0: actual
+        {0, 0, 14, 28, 42, 56, 70, 0},    // 1: lineal
+        {0, 0, 1, 5, 12, 20, 35, 0},      // 2: suau
+        {0, 0, 3, 14, 32, 54, 95, 0}      // 3: agressiva
+    };
+    int[] punts = LLISTES[0];
 
     // Guardem les dues millors killer moves de cada nivell.
     private final int[][] killerMoves = new int[MAX_PROFUNDITAT + 1][2];
@@ -46,6 +53,7 @@ final class Cerca {
     private final boolean ambOrdre;
     private final boolean ambKillers;
     private final boolean ambHistorial;
+    private final boolean ambFiltre;
 
     // Una fila per nivell de l'arbre: així no es creen objectes durant la cerca
     final int[][] jugades = new int[MAX_PROFUNDITAT + 1][MAX_JUGADES];
@@ -71,6 +79,7 @@ final class Cerca {
         ambOrdre = (desactivades & SENSE_ORDRE) == 0;
         ambKillers = (desactivades & SENSE_KILLERS) == 0;
         ambHistorial = (desactivades & SENSE_HISTORIAL) == 0;
+        ambFiltre = (desactivades & SENSE_FILTRE) == 0;
     }
 
     /** Aprofundiment iteratiu: cerca a profunditat 1, 2, 3... fins que s'acaba el temps. */
@@ -211,7 +220,7 @@ final class Cerca {
     }
 
     //Calcula els punts d'avançament de les pedres segons la fila.
-    private static int avaluaAvanc(long pedres) {
+    private int avaluaAvanc(long pedres) {
 
         int total = 0;
 
@@ -219,7 +228,7 @@ final class Cerca {
 
             int quantitat = Long.bitCount((pedres >>> (fila * 8)) & 0xFFL);
 
-            total += quantitat * PUNTS_AVANC[fila];
+            total += quantitat * punts[fila];
         }
 
         return total;
@@ -258,7 +267,13 @@ final class Cerca {
                 llista[n++] = c + 64 * Long.numberOfTrailingZeros(d);
             }
             //Hem de tenir en compte totes les explosions
-            llista[n++] = c + 64 * c;
+           if (!ambFiltre || (Tauler.ZONA[c] & rival) != 0) llista[n++] = c + 64 * c;
+        }
+        if (n == 0) {
+            for (long pedres = jo; pedres != 0; pedres &= pedres - 1) {
+                int c = Long.numberOfTrailingZeros(pedres);
+                llista[n++] = c + 64 * c;
+            }
         }
         return n;
     }

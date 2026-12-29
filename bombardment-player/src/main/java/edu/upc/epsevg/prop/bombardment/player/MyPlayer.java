@@ -42,6 +42,11 @@ public class MyPlayer implements IPlayer, IAuto {
         this.cerca = new Cerca(cercaOff, BITS_TT);
     }
 
+    public MyPlayer(String name, int cercaOff, int llista) {
+        this(name, cercaOff);
+        cerca.punts = Cerca.LLISTES[llista];
+    }
+
     @Override
     public PlayerMove move(GameStatus s) {
         if (s.getSize() != 8) {
