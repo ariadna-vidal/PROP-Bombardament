@@ -87,7 +87,7 @@ final class Cerca {
      * temps s'acaba a mitja iteració, millorArrel és aquella mateixa o una que l'ha superada.
      */
     private int cercaArrel(long jo, long rival, int n, int prof) {
-        posaPrimera(jugades[0], n, millorArrel);
+        ordenaJugades(jo, rival, 0, n, millorArrel);
         int alfa = -INFINIT;
         for (int i = 0; i < n; i++) {
             int jugada = jugades[0][i];
@@ -135,7 +135,8 @@ final class Cerca {
 
         // 2. Exploració de les jugades: primer, la de la taula
         int n = generaJugades(jo, rival, nivell);
-        if (jugadaTaula >= 0) posaPrimera(jugades[nivell], n, jugadaTaula);
+        // Prioritza la jugada de la taula i ordena la resta.
+        ordenaJugades(jo, rival, nivell, n, jugadaTaula);
 
         int alfaInicial = alfa;
         int millorValor = -INFINIT, millorJugada = 0;

@@ -96,20 +96,15 @@ Hem estat estudiant possibles errors del nostre codi i al veure que tot s'esta e
 Hem incorporat una millora en l'ordenació de les jugades. Ara, abans d'explorar-les, calculem una puntuació per prioritzar les explosions més favorables.
 
 - Prova 1: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
-    Resultats: 20 partides; 15 victòries, 3 derrotes i 2 empats; puntuació: 80,0% ± 8,4; profunditat mitjana: 6,44 vs 6,04; cap partida perduda per incidències. Temps: 274 ms.
-    Fitxers: exemple-20261229-181503.html, exemple-20261229-181503.csv.
+    Resultats: 20 partides; 14 victòries, 5 derrotes i 1 empat; puntuació: 72,5% ± 9,9; profunditat mitjana: 6,70 vs 6,21; cap partida perduda per incidències. Temps total: 294 s.
+    Fitxers: exemple-20261229-194246.html, exemple-20261229-194246.csv.
 
 - Prova 2: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
-    Resultats: 20 partides; 13 victòries, 6 derrotes i 1 empat; puntuació: 67,5% ± 10,4; profunditat mitjana: 5,98 vs 5,85; cap partida perduda per incidències. Temps: 303 ms.
-    Fitxers: exemple-20261229-182025.html, exemple-20261229-182025.csv.
-    Observem que ens hem passat molt poc del límit de 300 ms però tampoc hem perdut per incidències, cal estar alerta. 
+    Resultats: 20 partides; 15 victòries, 3 derrotes i 2 empats; puntuació: 80,0% ± 8,4; profunditat mitjana: 7,44 vs 6,47; cap partida perduda per incidències. Temps total: 276 s.
+    Fitxers: exemple-20261229-194732.html, exemple-20261229-194732.csv.
 
 - Prova 3: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
-    Resultats: 20 partides; 14 victòries, 2 derrotes i 4 empats; puntuació: 80,0% ± 7,6; profunditat mitjana: 7,48 vs 7,01; cap partida perduda per incidències. Temps: 245 ms.
-    Fitxers: exemple-20261229-183926.html, exemple-20261229-183926.csv.
+    Resultats: 20 partides; 16 victòries, 3 derrotes i 1 empat; puntuació: 82,5% ± 8,3; profunditat mitjana: 6,96 vs 6,26; cap partida perduda per incidències. Temps total: 292 s.
+    Fitxers: exemple-20261229-195938.html, exemple-20261229-195938.csv.
 
-- Prova 4: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
-    Resultats: 20 partides; 15 victòries, 1 derrota i 4 empats; puntuació: 85,0% ± 6,4; profunditat mitjana: 7,72 vs 7,14; cap partida perduda per incidències. Temps: 235 ms.
-    Fitxers: exemple-20261229-184601.html, exemple-20261229-184601.csv.
-
-Veiem que els resultats són força bons i que hem aconseguit arribar a una puntuació màxima del 85,0%. Tot i això, els resultats varien entre les diferents proves. També veiem que la profunditat assolida ha anat augmentant en les dues últimes proves, ha aconseguit explorar més jugades i pot ser degut a la facilitat de trobar jugades bones amb la millora incorporada. 
+Veiem que els resultats són força bons i que hem aconseguit arribar a una puntuació màxima del 82,5%. Tot i això, els resultats varien entre les diferents proves. També veiem que la profunditat assolida ha anat augmentant en les dues últimes proves, ha aconseguit explorar més jugades i pot ser degut a la facilitat de trobar jugades bones amb la millora incorporada. 

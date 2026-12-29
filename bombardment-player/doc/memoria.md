@@ -38,7 +38,7 @@ Proves. CercaTest comprova que les jugades i la victòria immediata coincideixen
 - 1.5. Ordenació de jugades (v0.6)
 Què millora. Intenta reduir el temps necessari per trobar bones jugades explorant primer les jugades més prometedores.
 Com ho fa. Hem incorporat un sistema de puntuació per ordenar les jugades abans d'explorar-les. Primer es prova la millor jugada guardada a la taula de transposicions. Després es prioritzen les explosions segons el seu balanç (pedres rivals eliminades - pedres pròpies). Les explosions amb un balanç positiu o nul es proven abans que els passos, mentre que les explosions desfavorables queden al final. També hem ampliat la generació de jugades per incloure totes les explosions legals. Ho hem implementat creant una matriu de puntuacions a part per cada nivell de cerca. 
-Proves. Hem realitzat quatre challenges de 20 partides contra profe1, a 200 ms per jugada. Els resultats han estat variables, però hem aconseguit arribar al 85,0% en la millor prova.
+Proves. Hem realitzat tres challenges de 20 partides contra profe1, a 200 ms per jugada. Hem obtingut puntuacions del 72,5%, 80,0 i 82,5%. Els resultats són bons, però encara no podem afirmar que l'ordenació hagi suposat una millora significativa.
 
 
 ## 2. Heurística
@@ -68,10 +68,10 @@ Challenges contra profe1, de 20 partides cadascun. La profunditat és la mitjana
 | v0.4 | 4-16-0 | 20,0% ± 9,2 | 7,43 vs 5,73 | 0 | `exemple-20261228-120546` |
 | v0.5, prova 1  | 14-6-0 | 70,0% ± 10,5 | prof. 6,25 vs 5,81 | 0 | `exemple-20261229-171137` |
 | v0.5, prova 2  | 17-3-0 | 85,0% ± 8,2 | prof. 5,91 vs 5,44 | 0 | `exemple-20261229-172738` |
-| v0.6, prova 1 | 15-3-2 | 80,0% ± 8,4 | 6,44 vs 6,04 | 0 | `exemple-20261229-181503` |
-| v0.6, prova 2 | 13-6-1 | 67,5% ± 10,4 | 5,98 vs 5,85 | 0 | `exemple-20261229-182025` |
-| v0.6, prova 3 | 14-2-4 | 80,0% ± 7,6 | 7,48 vs 7,01 | 0 | `exemple-20261229-183926` |
-| v0.6, prova 4 | 15-1-4 | 85,0% ± 6,4 | 7,72 vs 7,14 | 0 | `exemple-20261229-184601` |
+| v0.6, prova 1 | 14-5-1 | 72,5% ± 9,9 | 6,70 vs 6,21 | 0 | exemple-20261229-194246 |
+| v0.6, prova 2 | 15-3-2 | 80,0% ± 8,4 | 7,44 vs 6,47 | 0 | exemple-20261229-194732 |
+| v0.6, prova 3 | 16-3-1 | 82,5% ± 8,3 | 6,96 vs 6,26 | 0 | exemple-20261229-195938 |
+
 
 
 ## 4. Declaració d'ús de la IA
