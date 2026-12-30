@@ -116,3 +116,4 @@ Implementem Killer Moves per millorar l'ordenació de les jugades. Guardem les d
     Resultat: 100 partides; 92 victòries; 4 derrotes; 4 empat, puntuació 94,0% ± 2,2; profunditat 7,89 vs 5,90. Temps total: 1353 s.
     Fitxers: exemple-20261229-211952.html, exemple-20261229-211952.csv.
     Veiem que el nostre jugador obté uns resultats molt bons. També observem que assoleix una profunditat mitjana superior a la de profe1. Això és degut a què aquesta tècnica prioritza jugades que poden provocar talls beta, podem descartar branques abans i reduir l'esforç de cerca. D'aquesta manera, estalviem temps que es pot dedicar a explorar altres jugades amb més profunditat.
+
