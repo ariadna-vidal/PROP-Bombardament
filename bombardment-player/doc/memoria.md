@@ -62,30 +62,49 @@ Com ho fa. Utilitzem una matriu killerMoves que guarda les dues Killer Moves de 
 
 Proves. Hem fet un challenge de 100 partides contra profe1, utilitzant 50 obertures i canviant els colors, amb 200 ms per jugada. Hem aconseguit 92 victòries, 4 derrotes i 4 empats, amb una puntuació del 94,0% ± 2,2. La profunditat mitjana ha estat de 7,89, davant de 5,90 de profe1, per tant, hem aconseguit augmentar la profunditat en el mateix temps. 
 
-- 1.7. Implementació History Heuristic 
+- 1.7. Historial (v0.8)
+Què millora. Les killer moves només recorden dues jugades per nivell. La resta de passos quedaven sense ordenar. L'historial els dona un ordre segons si han funcionat abans en altres posicions de la mateixa cerca.
+Com ho fa. Una matriu guarda una puntuació per a cada pas (casella d'origen i de destí), separada segons a qui li toca moure. Quan un pas provoca un tall beta, li sumem la profunditat al quadrat, de manera que els talls lluny de les fulles compten més. A l'hora d'ordenar, l'historial va després de la jugada de la taula, les explosions favorables i les killer moves. Es posa a zero al començament de cada torn.
+Proves. v0.8 amb historial contra v0.8 sense, 100 partides: 45 victòries, 28 derrotes i 27 empats, 58,5% ± 4,2. Profunditat 10,23 contra 10,07. Nodes per jugada: 2.220.000 contra 2.610.000.
+Els resultats indiquen que sí que aporta una millora, ja que aconsegueix un 58,5% de puntuació. Tot i que l'avantatge no és gaire gran, supera el doble de l'error. Arriba a més profunditat amb menys nodes perquè l'historial ajuda a ordenar millor les jugades i facilita que la poda alfa-beta descarti branques abans.
 
-Què millora. Millora l'ordenació de les jugades aprofitant la informació acumulada durant la cerca. A diferència de les Killer Moves, que només guarden dues jugades per nivell, aquesta tècnica manté una puntuació per a cada possible moviment.
+- 1.8. Interruptors i tests (v0.8 i v0.9)
+Què millora. No fa jugar millor. Serveix per mesurar cada millora per separat i per detectar errors.
+Com ho fa. El constructor MyPlayer(nom, desactivades) rep un número on cada bit apaga una millora: taula, avançament, ordenació, killer moves, historial, PVS, LMR i filtre. Així es poden enfrontar dues versions que només es diferencien en una cosa. Hem afegit dos tests a CercaTest: un comprova en 300 posicions que l'avaluació val el mateix amb signe contrari per als dos jugadors, i l'altre comprova en 30 posicions, a profunditat 5, que ordenar les jugades no canvia el valor de la cerca.
+Proves. Els 5 tests de CercaTest passen. En el test d'ordenació, la cerca visita 72.535 nodes amb les millores i 1.759.344 sense ordenació ni PVS, i obté el mateix valor en totes les posicions.
 
-Com ho fa. Utilitzem una matriu historial que guarda les puntuacions de les jugades separades per jugador. Quan una jugada normal provoca un tall beta, incrementem la seva puntuació en funció de la profunditat restant de la cerca (prof * prof). Així, les jugades que han provocat talls en cerques profundes acumulen més puntuació. Durant l'ordenació, fem servir aquestes puntuacions per prioritzar els moviments normals. Les Killer Moves continuen tenint més prioritat. Al començament de cada nova cerca reiniciem l'historial.
+- 1.9. Filtre d'explosions (v0.9)
+Què millora. A la v0.6 vam passar a generar totes les explosions legals. Les que no toquen cap pedra rival només ens treuen pedres pròpies, i analitzar-les gasta temps.
+Com ho fa. En generar les jugades, una explosió només s'afegeix si hi ha alguna pedra rival a les caselles veïnes. Si no queda cap altra jugada, s'hi afegeixen totes, perquè sempre hi hagi una jugada legal.
+Proves. Versió final amb filtre contra sense, 100 partides: 59 victòries, 21 derrotes i 20 empats, 69,0% ± 4,1. Profunditat 11,40 contra 10,52.
+Tenir menys jugades per posició redueix els nodes que cal explorar i permet arribar a més profunditat amb el mateix temps. Tot i això, alguna explosió filtrada podria ser bona si ens interessa eliminar pedres pròpies per evitar una situació pitjor o preparar una jugada futura.
 
-Proves. Hem comparat la versió amb History Heuristic activada contra una versió sense aquesta tècnica, en 100 partides. Hem aconseguit 45 victòries, 28 derrotes i 27 empats, amb una puntuació del 58,5% ± 4,2 i una diferència Elo de +60. La profunditat mitjana ha estat de 10,23 davant de 10,07. Els resultats mostren una millora moderada, tant en puntuació com en profunditat.
+- 1.10. PVS i LMR (v0.9)
+Què millora. Si les jugades estan ben ordenades, la primera acostuma a ser la millor. Aquestes dues tècniques dediquen menys feina a la resta.
+Com ho fa.
+    · PVS (Principal Variation Search): la primera jugada s'analitza amb la finestra completa. Les altres, amb una finestra mínima (alfa, alfa + 1), que només diu si superen la millor. Si alguna la supera, es torna a analitzar amb la finestra completa. No canvia el resultat de la cerca. No s'aplica a l'arrel.
+    · LMR (Late Move Reductions): a partir de la cinquena jugada, i si queden almenys 3 nivells, es busca un nivell menys, o dos menys a partir de la tretzena. No es redueixen les explosions ni els passos que arriben a la fila 5 o més enllà. Si una jugada reduïda supera la millor, es repeteix a la profunditat normal. LMR sí que pot canviar el resultat, perquè alguna jugada bona es pot descartar massa aviat.
+Proves. 100 partides per comparació:
+    · Amb PVS i LMR contra sense cap de les dues: 48 victòries, 28 derrotes i 24 empats, 60,0% ± 4,3. Profunditat 11,76 contra 10,63.
+    · Amb PVS i LMR contra només PVS: 45 victòries, 25 derrotes i 30 empats, 60,0% ± 4,1. Profunditat 12,30 contra 11,32.
+La LMR sembla aportar més millora, ja que quan s'utilitza sola aconsegueix un 60% de puntuació. Aquestes tècniques necessiten una bona ordenació perquè assumeixen que les primeres jugades són les més prometedores. Si una bona jugada queda massa avall, podria explorar-se amb menys profunditat o descartar-se incorrectament.
 
-- 1.8. Implementació Principal Variation Search (PVS)
+- 1.11. Comparativa amb i sense cada millora
+La versió amb la millora contra la mateixa versió sense, 100 partides per fila (prova-50), a 200 ms per jugada. Un 50% voldria dir que la millora no aporta res. Considerem clara una diferència que supera el doble de l'error. L'historial es va mesurar sobre la v0.8 i la resta sobre la v0.9.
 
-Què millora. Intenta reduir el cost de la cerca alfa-beta evitant explorar totes les jugades amb una finestra completa. Parteix de la idea que, gràcies a l'ordenació, la primera jugada explorada probablement serà la millor.
+| Millora | V-D-T | Puntuació | Profunditat (amb vs sense) | Nodes per jugada (amb vs sense) | Fitxers a experiments/ |
+|---|---|---|---|---|---|
+| Ordenació de jugades | 85-6-9 | 89,5% ± 2,7 | 10,43 vs 8,25 | 1.990.000 vs 6.820.000 | ordre-20261230-071627 |
+| Taula de transposicions | 64-23-13 | 70,5% ± 4,2 | 10,87 vs 10,25 | 1.880.000 vs 3.390.000 | taula-20261230-074149 |
+| Filtre d'explosions | 59-21-20 | 69,0% ± 4,1 | 11,40 vs 10,52 | 1.930.000 vs 1.770.000 | filtre-20261230-062807 |
+| PVS i LMR | 48-28-24 | 60,0% ± 4,3 | 11,76 vs 10,63 | 1.900.000 vs 2.620.000 | pvs-i-lmr-20261230-025613 |
+| LMR | 45-25-30 | 60,0% ± 4,1 | 12,30 vs 11,32 | 1.910.000 vs 2.470.000 | lmr-20261230-032226 |
+| Historial (v0.8) | 45-28-27 | 58,5% ± 4,2 | 10,23 vs 10,07 | 2.220.000 vs 2.610.000 | v08-historial-20261230-014600 |
+| Killer moves | 47-30-23 | 58,5% ± 4,3 | 11,75 vs 11,55 | 1.930.000 vs 2.000.000 | killers-20261230-065319 |
 
-Com ho fa. La primera jugada de cada posició s'explora amb la finestra alfa-beta normal. Les següents es proven amb una finestra molt estreta, entre alfa i alfa + 1, per comprovar ràpidament si poden superar la millor puntuació coneguda.Si una jugada sembla que pot ser millor, repetim la cerca amb una finestra més àmplia per obtenir-ne una valoració més precisa. D'aquesta manera evitem fer cerques completes innecessàries.
+Desactivar l'ordenació també desactiva les killer moves i l'historial, perquè només s'utilitzen per ordenar. Desactivar PVS també desactiva LMR.
 
-Proves. En el resum d'experiments tenim una comparació que activa conjuntament PVS i LMR. En 100 partides, aquesta combinació ha aconseguit 48 victòries, 28 derrotes i 24 empats, amb una puntuació del 60,0% ± 4,3 i una diferència Elo de +70. La profunditat mitjana ha estat d'11,76 davant de 10,63.
-
-- 1.9. Late Move Reductions (LMR)
-
-Què millora. Intenta reduir l'esforç de cerca dedicat a les jugades que s'exploren més tard i que, segons l'ordenació, tenen menys probabilitats de ser les millors.
-
-Com ho fa. Quan ja hem explorat les primeres jugades, reduïm la profunditat de cerca d'alguns moviments posteriors. En el nostre codi, no fem reduccions si la profunditat és inferior a 3, si la jugada és una explosió, si arriba a una casella amb índex igual o superior a 40, o si es troba entre les quatre primeres de la llista. Les jugades entre la cinquena i la dotzena posició es redueixen un nivell, mentre que les que apareixen a partir de la tretzena es redueixen dos nivells. Si una jugada explorada amb profunditat reduïda aconsegueix superar el valor alfa, repetim la cerca amb profunditat completa.Aquesta tècnica està integrada en el recorregut PVS del nostre codi.
-
-Proves. En la comparació identificada com a LMR hem obtingut 45 victòries, 25 derrotes i 30 empats, amb una puntuació del 60,0% ± 4,1 i una diferència Elo de +70. La profunditat mitjana ha estat de 12,30 davant d'11,32. Els resultats indiquen una millora respecte a la versió sense aquesta reducció.
-
+Les millores més clares són l'ordenació de jugades, l'avançament, el filtre d'explosions, la taula de transposicions i PVS amb LMR. En canvi, no podem afirmar amb seguretat que les Killer Moves aportin una millora, perquè la diferència no supera el doble de l'error. Sense ordenació es visiten més nodes perquè la poda alfa-beta és menys efectiva i, per tant, es dedica més temps a explorar branques poc prometedores.
 
 ## 2. Heurística
 
@@ -195,6 +214,7 @@ Obligatòria, encara que no n'hàgiu fet servir (en aquest cas, digueu-ho). Vege
 |---|---|---|
 | Claude | Escriptura de la memoria | Redacta la memoria correctamente y pon en una tabla el resumen de los resultados. |
 | Claude | Planificacio de treball | Haz una guia detallada por pasos de que debemos hacer para poder ganar a el profe1. |
+| Claude | Planificacio de treball | Haz un script con todas las pruebas que necesitamos pasar, desde partidas base hasta benchamarks, el script quiero que ejecute las pruebas y me haga un resumen de como han ido. Haz las pruebas lo mas exsausitvas posible yo me voy a dormir ahora y las dejare ejecutandose durante la noche. |
 | ChatGPT | Resolució de dubtes teòrics sobre els algorismes utilitzats | Explica'm com funcionen les Killer Moves. |
 | ChatGPT | Interpretació i comparació dels resultats experimentals | T'adjunto els fitxers html i csv del resultat de les proves, fes-me un resum i compara'm-ho amb els resultats anteriors. |
 | ChatGPT | Correcció lingüística i millora de la documentació | Revisa aquest apartat de la memòria, corregeix-ne les errades i millora la redacció sense canviar-ne el contingut. |

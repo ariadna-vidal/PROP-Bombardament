@@ -69,7 +69,7 @@ Hem afegit més comprovacions de timeout i amb varies proves-10 hem vist que no 
 Hem refet la cerca amb bitboards i hi hem afegit taula de transposicions.
 
 - Prova 1: Challenge benchmark-A MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats. 
-    Resultats: MyPlayer vs profe1: 4-16-0 (V-D-T)  puntuació; 20.0% ± 9.2  Elo -241  plies 77.3  prof. 7.43 vs 5.73 Temps total: 279 s Fitxers: exemple-2026-12-28-120546.html i exemple-2026-12-28-120546.csv. 
+    Resultats: MyPlayer vs profe1: 4-16-0 (V-D-T)  puntuació; 20.0% ± 9.2  Elo -241  plies 77.3  prof. 7.43 vs 5.73 Temps total: 279 s Fitxers: exemple-20261228-120546.html i exemple-20261228-120546.csv. 
 
 - Prova 2: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats. 
     Resultats: 20 partides; 5 victòries, 15 derrotes i 0 empats; puntuació: 25,0% ± 9,9; profunditat: 7,30 vs 5,63; cap partida perduda per incidències. Temps: 274 ms.
@@ -87,7 +87,7 @@ Hem estat estudiant possibles errors del nostre codi i al veure que tot s'esta e
     Veiem que la millora ha donat bons resultats. Un altre aspecte important és que, en aquesta prova, hem explorat a menys profunditat en comparació amb les versions anteriors. Això ens deixa ben clar que és més important valorar correctament les posicions que explorar molts més nodes.  
 
 - Prova 2: Challenge prova-10 MyPlayer vs. profe1. 200 ms/jugada, 1 en paral·lel, jugadors aïllats. 
-    Resultats: 20 partides; 17 victòries, 3 derrotes i 0 empats; puntuació: 85,0% ± 8,2  profunditat: prof. 5,91 vs 5,44; cap partida perduda per incidències. Temps: 253 ms.
+    Resultats: 20 partides; 17 victòries, 3 derrotes i 0 empats; puntuació: 85,0% ± 8,2  profunditat: prof. 5,91 vs 5,44; una partida perduda per incidències (temps). Temps: 253 ms.
     Fitxers: exemple-20261229-172738.html, exemple-20261229-172738.csv.
     Hem fet una altra prova per assegurar que realment el nostre codi està funcionant bé i ho hem pogut confirmar.
 
@@ -117,3 +117,51 @@ Implementem Killer Moves per millorar l'ordenació de les jugades. Guardem les d
     Fitxers: exemple-20261229-211952.html, exemple-20261229-211952.csv.
     Veiem que el nostre jugador obté uns resultats molt bons. També observem que assoleix una profunditat mitjana superior a la de profe1. Això és degut a què aquesta tècnica prioritza jugades que poden provocar talls beta, podem descartar branques abans i reduir l'esforç de cerca. D'aquesta manera, estalviem temps que es pot dedicar a explorar altres jugades amb més profunditat.
 
+## 2026-12-30 · tag `v0.8-historial`
+Hem afegit l'historial a l'ordenació de les jugades i uns interruptors per poder desactivar cada millora per separat. També hem afegit dos tests: la simetria de l'avaluació i que ordenar les jugades no canvia el valor de la cerca.
+
+- Prova 1: Challenge prova-50, v0.8 amb historial (amb) vs. v0.8 sense historial (sense). 50 obertures, 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
+    Resultats: 100 partides; 45 victòries, 28 derrotes i 27 empats; puntuació: 58,5% ± 4,2; profunditat mitjana: 10,23 vs 10,07; cap partida perduda per incidències. Temps total: 1560 s.
+    Fitxers: v08-historial-20261230-014600.html, v08-historial-20261230-014600.csv.
+Sí, els resultats indiquen que l'historial aporta una petita millora. Tot i això, com que la diferència és molt propera al límit de significació, convindria fer més proves per confirmar que aquesta millora és real.
+
+- Prova 2: Challenge prova-50, v0.8 vs. profe1. 50 obertures, 200 ms/jugada, 1 en paral·lel, jugadors aïllats.
+    Resultats: 100 partides; 98 victòries, 0 derrotes i 2 empats; puntuació: 99,0% ± 0,7; profunditat mitjana: 7,84 vs 5,91; cap partida perduda per incidències. Temps total: 1340 s.
+    Fitxers: v08-profe1-20261230-020820.html, v08-profe1-20261230-020820.csv.
+La v0.8 ha millorat els resultats, passant d'un 94% a un 99% de puntuació. Això indica que el jugador és encara més consistent contra profe1. La profunditat ha baixat lleugerament, de 7,89 a 7,84, però aquesta diferència és molt petita i no sembla significativa.
+
+## 2026-12-30 · tag `v0.9-pvs_lmr_filtre`
+Hem afegit la cerca amb finestra nul·la (PVS), les reduccions de profunditat (LMR) i un filtre que no genera les explosions que no toquen cap pedra rival. També hem preparat tres llistes alternatives de punts per fila per comparar-les amb l'actual. Totes les proves s'han llançat seguides amb scripts/nit.ps1, a 200 ms/jugada, 1 en paral·lel i jugadors aïllats. No hi ha hagut cap incidència en cap prova.
+
+- Proves 1 a 3: versió final vs. profe1.
+    · Prova 1, prova-50 (50 obertures): 100 partides; 96 victòries, 3 derrotes i 1 empat; puntuació: 96,5% ± 1,8; profunditat mitjana: 9,60 vs 5,78. Temps total: 1326 s.
+      Fitxers: final-profe1-20261230-023026.html i .csv.
+    · Prova 2, benchmark-A (100 obertures): 200 partides; 196 victòries, 1 derrota i 3 empats; puntuació: 98,8% ± 0,7; profunditat mitjana: 9,61 vs 5,81. Temps total: 2555 s.
+      Fitxers: benchmark-A-20261230-052119.html i .csv.
+    · Prova 3, benchmark-B (100 obertures): 200 partides; 186 victòries, 9 derrotes i 5 empats; puntuació: 94,3% ± 1,6; profunditat mitjana: 9,71 vs 5,83. Temps total: 2485 s.
+      Fitxers: benchmark-B-20261230-060245.html i .csv.
+Sí, hem superat clarament l'objectiu del 75%, ja que hem aconseguit un 96,5% en la prova general i un 98,8% i 94,3% en els dos benchmarks. El benchmark-B pot donar un resultat inferior perquè utilitza obertures diferents i algunes poden generar situacions més difícils per al nostre jugador.
+
+- Proves 4 a 10: versió final (amb) vs. la mateixa versió sense una millora (sense). prova-50, 100 partides cadascuna.
+
+| Prova | Millora | V-D-T | Puntuació | Profunditat | Temps total | Fitxers (.html i .csv) |
+|---|---|---|---|---|---|---|
+| 4 | PVS i LMR | 48-28-24 | 60,0% ± 4,3 | 11,76 vs 10,63 | 1547 s | pvs-i-lmr-20261230-025613 |
+| 5 | LMR | 45-25-30 | 60,0% ± 4,1 | 12,30 vs 11,32 | 1573 s | lmr-20261230-032226 |
+| 6 | Filtre d'explosions | 59-21-20 | 69,0% ± 4,1 | 11,40 vs 10,52 | 1522 s | filtre-20261230-062807 |
+| 7 | Killer moves | 47-30-23 | 58,5% ± 4,3 | 11,75 vs 11,55 | 1512 s | killers-20261230-065319 |
+| 8 | Ordenació de jugades | 85-6-9 | 89,5% ± 2,7 | 10,43 vs 8,25 | 1388 s | ordre-20261230-071627 |
+| 9 | Taula de transposicions | 64-23-13 | 70,5% ± 4,2 | 10,87 vs 10,25 | 1521 s | taula-20261230-074149 |
+| 10 | Avançament (heurística) | 95-5-0 | 95,0% ± 2,2 | 9,56 vs 11,14 | 1298 s | avanc-20261230-080327 |
+
+Les millores que més aporten són l'avançament i l'ordenació de jugades, amb un 95% i un 89,5% respectivament. També destaquen el filtre d'explosions i la taula de transposicions. En canvi, les Killer Moves no demostren una millora clara, ja que el resultat del 58,5% queda massa a prop del marge d'error.
+
+- Proves 11 a 13: llista de punts actual vs. cada llista alternativa. prova-50, 100 partides cadascuna.
+
+| Prova | Rival | V-D-T | Puntuació de l'actual | Profunditat | Temps total | Fitxers (.html i .csv) |
+|---|---|---|---|---|---|---|
+| 11 | Lineal | 60-15-25 | 72,5% ± 3,7 | 11,88 vs 12,36 | 1524 s | llista-lineal-20261230-034750 |
+| 12 | Suau | 36-36-28 | 50,0% ± 4,3 | 12,06 vs 12,09 | 1530 s | llista-suau-20261230-041320 |
+| 13 | Agressiva | 34-32-34 | 51,0% ± 4,1 | 12,62 vs 12,60 | 1523 s | llista-agressiva-20261230-043844 |
+
+Ens quedem amb la llista actual perquè ha aconseguit un 72,5% contra la lineal i ha obtingut resultats molt igualats contra les variants suau i agressiva. Per tant, és la que ens ha donat millors resultats globals i no tenim motius per canviar-la.
