@@ -154,7 +154,7 @@ class CercaTest {
 
     @Test
     void ordenarNoCanviaElValor() {
-        Cerca amb = cerca(Cerca.SENSE_TAULA);
+        Cerca amb = cerca(Cerca.SENSE_TAULA + Cerca.SENSE_LMR);
         Cerca sense = cerca(Cerca.SENSE_TAULA + Cerca.SENSE_ORDRE + Cerca.SENSE_PVS);
         amb.maxProfunditat = 5;
         sense.maxProfunditat = 5;

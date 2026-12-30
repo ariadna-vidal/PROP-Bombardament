@@ -16,6 +16,7 @@ final class Cerca {
     static final int SENSE_KILLERS = 8;
     static final int SENSE_HISTORIAL = 16;
     static final int SENSE_PVS = 32;
+    static final int SENSE_LMR = 64;
     static final int SENSE_FILTRE = 128;
 
     static final int VICTORIA = 30000;
@@ -56,6 +57,7 @@ final class Cerca {
     private final boolean ambHistorial;
     private final boolean ambFiltre;
     private final boolean ambPVS;
+    private final boolean ambLMR;
 
     // Una fila per nivell de l'arbre: així no es creen objectes durant la cerca
     final int[][] jugades = new int[MAX_PROFUNDITAT + 1][MAX_JUGADES];
@@ -83,6 +85,7 @@ final class Cerca {
         ambHistorial = (desactivades & SENSE_HISTORIAL) == 0;
         ambFiltre = (desactivades & SENSE_FILTRE) == 0;
         ambPVS = (desactivades & SENSE_PVS) == 0;
+        ambLMR = (desactivades & SENSE_LMR) == 0;
     }
 
     /** Aprofundiment iteratiu: cerca a profunditat 1, 2, 3... fins que s'acaba el temps. */
@@ -180,7 +183,9 @@ final class Cerca {
             if (!ambPVS || i == 0) {
                 v = cercaFill(jo, rival, jugada, prof, nivell, alfa, beta);
             } else {
-                v = cercaFill(jo, rival, jugada, prof, nivell, alfa, alfa + 1);
+                int r = reduccio(prof, i, jugada);
+                v = cercaFill(jo, rival, jugada, prof - r, nivell, alfa, alfa + 1);
+                if (r > 0 && v > alfa) v = cercaFill(jo, rival, jugada, prof, nivell, alfa, alfa + 1);
                 if (v > alfa && v < beta) v = cercaFill(jo, rival, jugada, prof, nivell, alfa, beta);
             }
             if (v > millorValor) {
@@ -201,6 +206,12 @@ final class Cerca {
             taula.desa(clau, millorJugada, valorPerATaula(millorValor, nivell), prof, tipus);
         }
         return millorValor;
+    }
+
+    private int reduccio(int prof, int i, int jugada) {
+        if (!ambLMR || prof < 3 || i < 4) return 0;
+        if (esExplosio(jugada) || jugada / 64 >= 40) return 0;
+        return i >= 12 ? 2 : 1;
     }
 
     /** Fa la jugada i retorna el valor de la posició resultant, des del punt de vista de qui l'ha feta. */
